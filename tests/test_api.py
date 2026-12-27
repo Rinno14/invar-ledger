@@ -147,6 +147,56 @@ def test_layer3_byok_never_echoes_key(monkeypatch: pytest.MonkeyPatch) -> None:
     assert r.json()["live_status"] == "provider_error"
 
 
+def test_layer3_hf_model_not_supported_clean_message(monkeypatch: pytest.MonkeyPatch) -> None:
+    import api.vlm_providers as vp
+
+    monkeypatch.setenv("HF_TOKEN", "hf_test_token_123456")
+
+    async def no_models(*_a, **_k):
+        return []
+
+    async def unsupported(*_a, **_k):
+        raise vp.ProviderError(
+            400,
+            '{"error":{"message":"The requested model is not supported by any provider you have enabled.","code":"model_not_supported"}}',
+        )
+
+    monkeypatch.setattr(vp, "_discover_hf_vision_models", no_models)
+    monkeypatch.setattr(vp, "_call_provider", unsupported)
+    r = client.post("/api/layer3/verify-live", json={"mode": "hf_open", "case_id": "case_a"})
+    assert r.status_code == 200
+    body = r.json()
+    assert body["live_status"] == "requires_key_or_rate_limited"
+    assert '{"error"' not in body["status_message"]
+    assert "inference-providers" in body["status_message"]
+    assert "hf_test_token" not in r.text
+
+
+def test_layer3_hf_discovery_picks_live_vision_model(monkeypatch: pytest.MonkeyPatch) -> None:
+    import api.vlm_providers as vp
+
+    monkeypatch.setenv("HF_TOKEN", "hf_live_token_987654")
+    called_models: list[str] = []
+
+    async def fake_discover(*_a, **_k):
+        return ["google/gemma-3-27b-it"]
+
+    async def fake_call(_client, _provider, model, _token, _img, prompt, _temp):
+        called_models.append(model)
+        return "38" if "claims 38" in prompt else "35"
+
+    monkeypatch.setattr(vp, "_discover_hf_vision_models", fake_discover)
+    monkeypatch.setattr(vp, "_call_provider", fake_call)
+    r = client.post("/api/layer3/verify-live", json={"mode": "hf_open", "case_id": "case_b"})
+    assert r.status_code == 200
+    body = r.json()
+    assert body["live_status"] == "ok"
+    assert body["is_simulated"] is False
+    assert body["model"] == "google/gemma-3-27b-it"
+    assert body["final_verdict"] == "CONFIRMED_DISCREPANCY_FRAUD"
+    assert called_models and all(m == "google/gemma-3-27b-it" for m in called_models)
+
+
 def test_benchmark_cached() -> None:
     r = client.get("/api/benchmark")
     assert r.status_code == 200

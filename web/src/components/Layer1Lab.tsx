@@ -90,7 +90,13 @@ export default function Layer1Lab() {
     return () => clearTimeout(timer);
   }, [p]);
 
-  const set = <K extends keyof Layer1Params>(k: K, v: Layer1Params[K]) => setP((s) => ({ ...s, [k]: v }));
+  const set = <K extends keyof Layer1Params>(k: K, v: Layer1Params[K]) => {
+    setP((s) => {
+      const next = { ...s, [k]: v };
+      setRes(simulateLayer1(next));
+      return next;
+    });
+  };
   const priceDollars = (4000 * 12 * (1 + p.discount_pct / 100)) / 100;
   const cm = res.cost_matrix;
   const chartMax = 0.6;

@@ -2,11 +2,18 @@
 
 from __future__ import annotations
 
+import gc
 import json
 import os
 import sys
+import threading
 from pathlib import Path
 from typing import Any
+
+os.environ.setdefault("OMP_NUM_THREADS", "1")
+os.environ.setdefault("OPENBLAS_NUM_THREADS", "1")
+os.environ.setdefault("MKL_NUM_THREADS", "1")
+os.environ.setdefault("NUMEXPR_NUM_THREADS", "1")
 
 from fastapi import FastAPI, Header, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
@@ -377,8 +384,15 @@ def benchmark() -> dict[str, Any]:
     return json.loads(RESULTS_PATH.read_text(encoding="utf-8"))
 
 
+_BENCHMARK_LOCK = threading.Lock()
+
+
 @app.post("/api/benchmark/run")
 def benchmark_run() -> dict[str, Any]:
     from benchmarks.run_eval import evaluate_all_scenarios
 
-    return evaluate_all_scenarios(seed=42)
+    with _BENCHMARK_LOCK:
+        gc.collect()
+        result = evaluate_all_scenarios(seed=42)
+        gc.collect()
+        return result

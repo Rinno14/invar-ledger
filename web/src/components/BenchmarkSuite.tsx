@@ -59,7 +59,7 @@ export default function BenchmarkSuite() {
     setRunNote(
       out.source === "api"
         ? `Live CPU re-run completed across ${out.data.total_scenarios} scenarios in ${(out.ms / 1000).toFixed(2)}s`
-        : "FastAPI offline — displaying embedded verified snapshot (seed=42)",
+        : "Backend waking up or busy — displaying verified 260-scenario snapshot (seed=42); click again in ~20s",
     );
     setRunning(false);
   };

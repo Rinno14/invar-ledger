@@ -11,7 +11,7 @@ import {
 } from "@/lib/fallback";
 
 export const API_URL = (process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:8000").replace(/\/$/, "");
-const TIMEOUT_MS = 1800;
+const TIMEOUT_MS = 8000;
 
 export type EngineSource = "api" | "client";
 
@@ -227,7 +227,7 @@ const post = (body: unknown, headers: Record<string, string> = {}): RequestInit 
   body: JSON.stringify(body),
 });
 
-export const getHealth = () => request<Health>("/api/health", undefined, healthFallback, 1200);
+export const getHealth = () => request<Health>("/api/health", undefined, healthFallback, 8000);
 
 export const runLayer1 = (p: Layer1Params) =>
   request<Layer1Result>("/api/layer1/simulate", post(p), () => simulateLayer1(p));
@@ -242,7 +242,7 @@ export const rerunBenchmark = () =>
     "/api/benchmark/run",
     { method: "POST" },
     benchmarkFallback,
-    60000,
+    90000,
   );
 
 export interface Layer3Options {
@@ -277,9 +277,9 @@ export async function runLayer3(opts: Layer3Options): Promise<Tagged<Layer3Resul
         live_status: "provider_error",
         fallback_mode: "instant",
         status_message:
-          "The InvarLedger API is offline, so live VLM calls are unavailable. Showing the calibrated replay instead. Start the backend (uvicorn api.main:app) or deploy it to a Hugging Face Space.",
+          "The InvarLedger API is offline or waking up from free-tier idle sleep (~30s). Wait a few seconds and click Run again — showing calibrated replay meanwhile.",
       };
     },
-    30000,
+    45000,
   );
 }

@@ -12,6 +12,7 @@ from __future__ import annotations
 
 import asyncio
 import base64
+import json
 import os
 import re
 import time
@@ -49,12 +50,39 @@ BLIND_PROMPT = (
 BLIND_INTERFACE = "read_roi_blind(doc_id, roi_box)"
 
 HF_ROUTER_URL = "https://router.huggingface.co/v1/chat/completions"
-HF_MODELS: tuple[str, ...] = ("Qwen/Qwen2.5-VL-7B-Instruct", "meta-llama/Llama-3.2-11B-Vision-Instruct")
+HF_MODELS_URL = "https://router.huggingface.co/v1/models"
+HF_MODELS: tuple[str, ...] = (
+    "Qwen/Qwen3-VL-8B-Instruct",
+    "Qwen/Qwen2.5-VL-72B-Instruct",
+    "google/gemma-3-27b-it",
+    "meta-llama/Llama-4-Scout-17B-16E-Instruct",
+    "Qwen/Qwen2.5-VL-7B-Instruct",
+    "meta-llama/Llama-3.2-11B-Vision-Instruct",
+)
 DEFAULT_MODELS = {
     "hf": HF_MODELS[0],
     "gemini": "gemini-2.5-flash",
     "openai": "gpt-4o-mini",
 }
+
+_VISION_MODEL_RE = re.compile(
+    r"(?:qwen2(?:\.5)?-vl|qwen3-vl|llama-3\.2-\d+b-vision|llama-4-(?:scout|maverick)"
+    r"|gemma-3-(?:4|12|27)b-it|pixtral|glm-4\.\dv|internvl|molmo|smolvlm)",
+    re.IGNORECASE,
+)
+_EXCLUDE_IMAGE_GEN_RE = re.compile(r"(?:flux|stable-diffusion|sdxl|midjourney|dall-e|imagen)", re.IGNORECASE)
+_VISION_RANK_PATTERNS: tuple[str, ...] = (
+    "qwen3-vl-8b",
+    "qwen2.5-vl-7b",
+    "qwen2.5-vl-72b",
+    "gemma-3-27b-it",
+    "llama-4-scout",
+    "pixtral",
+    "qwen3-vl",
+    "qwen2.5-vl",
+)
+_HF_DISCOVERY_CACHE: dict[str, tuple[float, list[str]]] = {}
+_HF_DISCOVERY_TTL_S = 600.0
 
 
 @dataclass(frozen=True)
@@ -307,8 +335,93 @@ async def _call_provider(
     return await _call_openai_compat(client, url, token, model, image_b64, prompt, temperature)
 
 
+def _format_provider_error(status: int | None, detail: str, mode: str) -> str:
+    """Turn raw upstream error JSON into a concise, actionable human message."""
+    code = ""
+    message = detail
+    try:
+        parsed = json.loads(detail)
+        err = parsed.get("error", parsed) if isinstance(parsed, dict) else {}
+        if isinstance(err, dict):
+            code = str(err.get("code") or "")
+            if err.get("message"):
+                message = str(err["message"])
+    except (ValueError, TypeError):
+        pass
+
+    if code == "model_not_supported" or "not supported by any provider you have enabled" in message.lower():
+        return (
+            "No vision model provider is currently enabled for this HF_TOKEN — enable free providers at "
+            "huggingface.co/settings/inference-providers (and ensure your token has 'Inference Providers' "
+            "permission), or test live with a free Gemini key in BYOK mode."
+        )
+    if status in (401, 403):
+        if mode == "hf_open":
+            return (
+                "HF_TOKEN was rejected or lacks 'Make calls to Inference Providers' permission at "
+                "huggingface.co/settings/tokens. Paste a valid key in BYOK mode."
+            )
+        return "The provider rejected the token. Paste a valid key in BYOK mode."
+    if status == 429:
+        return "The free provider is rate-limited right now. Switch to BYOK or Instant Demo."
+    clean = re.sub(r"\s+", " ", message).strip()[:220]
+    return f"Provider unavailable ({clean})."
+
+
+async def _discover_hf_vision_models(client: httpx.AsyncClient, token: str) -> list[str]:
+    """Query HF Router /v1/models for vision-capable models enabled on this token's account."""
+    cache_key = token[:12]
+    now = time.monotonic()
+    cached = _HF_DISCOVERY_CACHE.get(cache_key)
+    if cached is not None and (now - cached[0]) < _HF_DISCOVERY_TTL_S:
+        return list(cached[1])
+
+    try:
+        resp = await client.get(
+            HF_MODELS_URL,
+            headers={"Authorization": f"Bearer {token}"},
+            timeout=5.0,
+        )
+        if resp.status_code != 200:
+            return []
+        items = resp.json().get("data", [])
+    except Exception:
+        return []
+
+    found: list[str] = []
+    for item in items:
+        if not isinstance(item, dict):
+            continue
+        mid = str(item.get("id") or "").strip()
+        if not mid or _EXCLUDE_IMAGE_GEN_RE.search(mid):
+            continue
+        arch = item.get("architecture") or {}
+        modalities = (arch.get("input_modalities") if isinstance(arch, dict) else None) or item.get(
+            "input_modalities"
+        )
+        has_image = isinstance(modalities, list) and any(str(m).lower() == "image" for m in modalities)
+        if has_image or _VISION_MODEL_RE.search(mid):
+            found.append(mid)
+
+    def _rank(mid: str) -> tuple[int, str]:
+        low = mid.lower()
+        for idx, pat in enumerate(_VISION_RANK_PATTERNS):
+            if pat in low:
+                return (idx, low)
+        return (len(_VISION_RANK_PATTERNS), low)
+
+    found.sort(key=_rank)
+    _HF_DISCOVERY_CACHE[cache_key] = (now, found)
+    return list(found)
+
+
 async def _run_live(
-    mode: str, case_id: str, provider: str, models: tuple[str, ...], token: str
+    mode: str,
+    case_id: str,
+    provider: str,
+    models: tuple[str, ...],
+    token: str,
+    discover_hf: bool = False,
 ) -> dict[str, Any]:
     case = CASES[case_id]
     image_b64 = _image_b64(case)
@@ -316,8 +429,22 @@ async def _run_live(
     t0 = time.perf_counter()
     last_error: ProviderError | None = None
 
-    async with httpx.AsyncClient(timeout=22.0) as client:
-        for model in models:
+    async with httpx.AsyncClient(timeout=28.0) as client:
+        candidate_models = list(models)
+        if discover_hf and provider == "hf":
+            discovered = await _discover_hf_vision_models(client, token)
+            if discovered:
+                seen: set[str] = set()
+                merged: list[str] = []
+                for m in [*discovered, *candidate_models]:
+                    if m not in seen:
+                        seen.add(m)
+                        merged.append(m)
+                candidate_models = merged[:5]
+            else:
+                candidate_models = candidate_models[:5]
+
+        for model in candidate_models:
             try:
                 primed_raw, *blind_raw = await asyncio.gather(
                     _call_provider(client, provider, model, token, image_b64, primed_prompt, 0.2),
@@ -380,12 +507,7 @@ async def _run_live(
 
     status = last_error.status if last_error else None
     detail = last_error.message if last_error else "Unknown provider error."
-    if status in (401, 403):
-        msg = "The provider rejected the token. Paste a valid key in BYOK mode."
-    elif status == 429:
-        msg = "The free provider is rate-limited right now. Switch to BYOK or Instant Demo."
-    else:
-        msg = f"Provider unavailable ({detail})"
+    msg = _format_provider_error(status, detail, mode)
     live_status = "requires_key_or_rate_limited" if mode == "hf_open" else "provider_error"
     return _fallback_payload(case_id, mode, live_status, f"{msg} Showing calibrated replay instead.")
 
@@ -410,11 +532,11 @@ async def run_layer3_verification(
                 case_id,
                 mode,
                 "requires_key_or_rate_limited",
-                "No HF_TOKEN is configured on this server. Add one to the Space, or switch to BYOK. "
+                "No HF_TOKEN is configured on this server. Add one in your backend environment, or switch to BYOK. "
                 "Showing calibrated replay instead.",
             )
         models = (model,) if model else HF_MODELS
-        return await _run_live(mode, case_id, "hf", models, token)
+        return await _run_live(mode, case_id, "hf", models, token, discover_hf=(model is None))
 
     if mode == "byok":
         if not provider_key:
