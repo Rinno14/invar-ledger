@@ -194,6 +194,48 @@ def test_layer3_groq_free_priority(monkeypatch: pytest.MonkeyPatch) -> None:
     assert seen and all(p == "groq" for p, _ in seen)
 
 
+def test_layer3_gemini_thinking_parts_and_discovery(monkeypatch: pytest.MonkeyPatch) -> None:
+    import api.vlm_providers as vp
+
+    # Thinking part is skipped and visible answer is returned
+    extracted = vp._extract_gemini_text(
+        {
+            "candidates": [
+                {
+                    "content": {
+                        "parts": [
+                            {"text": "Let me inspect the digits carefully...", "thought": True},
+                            {"text": "35"},
+                        ]
+                    }
+                }
+            ]
+        }
+    )
+    assert extracted == "35"
+
+    monkeypatch.delenv("GROQ_API_KEY", raising=False)
+    monkeypatch.setenv("GEMINI_API_KEY", "AIza_test_free_key")
+
+    async def fake_gemini_discover(*_a, **_k):
+        return ["gemini-3.5-flash-lite"]
+
+    async def fake_call(_client, provider, model, _token, _img, prompt, _temp):
+        if model != "gemini-3.5-flash-lite":
+            raise vp.ProviderError(404, '{"error":{"code":404,"message":"not available"}}')
+        return "38" if "claims 38" in prompt else "35"
+
+    monkeypatch.setattr(vp, "_discover_gemini_models", fake_gemini_discover)
+    monkeypatch.setattr(vp, "_call_provider", fake_call)
+    r = client.post("/api/layer3/verify-live", json={"mode": "hf_open", "case_id": "case_b"})
+    assert r.status_code == 200
+    body = r.json()
+    assert body["live_status"] == "ok"
+    assert body["provider"] == "gemini"
+    assert body["model"] == "gemini-3.5-flash-lite"
+    assert body["final_verdict"] == "CONFIRMED_DISCREPANCY_FRAUD"
+
+
 def test_layer3_hf_discovery_picks_live_vision_model(monkeypatch: pytest.MonkeyPatch) -> None:
     import api.vlm_providers as vp
 

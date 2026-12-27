@@ -51,7 +51,14 @@ BLIND_INTERFACE = "read_roi_blind(doc_id, roi_box)"
 
 HF_ROUTER_URL = "https://router.huggingface.co/v1/chat/completions"
 HF_MODELS_URL = "https://router.huggingface.co/v1/models"
+GEMINI_MODELS_URL = "https://generativelanguage.googleapis.com/v1beta/models"
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
+GEMINI_MODELS: tuple[str, ...] = (
+    "gemini-3.5-flash-lite",
+    "gemini-3.5-flash",
+    "gemini-3-flash-preview",
+    "gemma-3-27b-it",
+)
 HF_MODELS: tuple[str, ...] = (
     "Qwen/Qwen3-VL-8B-Instruct",
     "Qwen/Qwen2.5-VL-72B-Instruct",
@@ -63,7 +70,7 @@ HF_MODELS: tuple[str, ...] = (
 DEFAULT_MODELS = {
     "groq": "meta-llama/llama-4-scout-17b-16e-instruct",
     "hf": HF_MODELS[0],
-    "gemini": "gemini-2.5-flash",
+    "gemini": GEMINI_MODELS[0],
     "openai": "gpt-4o-mini",
 }
 
@@ -148,7 +155,7 @@ def _scrub(text: str, secret: str | None) -> str:
     out = text
     if secret:
         out = out.replace(secret, "***")
-    return re.sub(r"(key=|Bearer\s+)[A-Za-z0-9_\-\.]{8,}", r"\1***", out)[:300]
+    return re.sub(r"(key=|Bearer\s+)[A-Za-z0-9_\-\.]{8,}", r"\1***", out)[:1200]
 
 
 def _parse_int(text: str) -> int | None:
@@ -293,6 +300,18 @@ async def _call_openai_compat(
         raise ProviderError(resp.status_code, "Unexpected provider response shape.") from exc
 
 
+def _extract_gemini_text(payload: dict[str, Any]) -> str:
+    """Extract final visible text from Gemini responses, skipping internal thinking parts."""
+    parts = payload["candidates"][0]["content"]["parts"]
+    visible = [str(p["text"]).strip() for p in parts if isinstance(p, dict) and "text" in p and not p.get("thought")]
+    if visible:
+        return " ".join(v for v in visible if v).strip()
+    fallback = [str(p["text"]).strip() for p in parts if isinstance(p, dict) and "text" in p]
+    if fallback:
+        return " ".join(v for v in fallback if v).strip()
+    raise KeyError("no text parts")
+
+
 async def _call_gemini(
     client: httpx.AsyncClient,
     token: str,
@@ -306,7 +325,7 @@ async def _call_gemini(
         "contents": [
             {"parts": [{"inline_data": {"mime_type": "image/png", "data": image_b64}}, {"text": prompt}]}
         ],
-        "generationConfig": {"temperature": temperature, "maxOutputTokens": 24},
+        "generationConfig": {"temperature": temperature, "maxOutputTokens": 512},
     }
     try:
         resp = await client.post(url, json=body, headers={"x-goog-api-key": token})
@@ -317,8 +336,8 @@ async def _call_gemini(
     if resp.status_code >= 400:
         raise ProviderError(resp.status_code, _scrub(resp.text, token))
     try:
-        return str(resp.json()["candidates"][0]["content"]["parts"][0]["text"]).strip()
-    except (KeyError, IndexError, ValueError) as exc:
+        return _extract_gemini_text(resp.json())
+    except (KeyError, IndexError, ValueError, TypeError) as exc:
         raise ProviderError(resp.status_code, "Unexpected provider response shape.") from exc
 
 
@@ -430,6 +449,55 @@ async def _discover_hf_vision_models(client: httpx.AsyncClient, token: str) -> l
     return list(found)
 
 
+_GEMINI_DISCOVERY_CACHE: dict[str, tuple[float, list[str]]] = {}
+_GEMINI_EXCLUDE_RE = re.compile(r"(?:tts|embedding|imagen|veo|audio|robotics|aqa|bison|gecko)", re.IGNORECASE)
+
+
+async def _discover_gemini_models(client: httpx.AsyncClient, token: str) -> list[str]:
+    """Query Google AI Studio /v1beta/models for active generateContent vision models."""
+    cache_key = token[:12]
+    now = time.monotonic()
+    cached = _GEMINI_DISCOVERY_CACHE.get(cache_key)
+    if cached is not None and (now - cached[0]) < _HF_DISCOVERY_TTL_S:
+        return list(cached[1])
+
+    try:
+        resp = await client.get(GEMINI_MODELS_URL, headers={"x-goog-api-key": token}, timeout=5.0)
+        if resp.status_code != 200:
+            return []
+        items = resp.json().get("models", [])
+    except Exception:
+        return []
+
+    found: list[str] = []
+    for item in items:
+        if not isinstance(item, dict):
+            continue
+        methods = item.get("supportedGenerationMethods") or []
+        if "generateContent" not in methods:
+            continue
+        name = str(item.get("name") or "").removeprefix("models/").strip()
+        if not name or _GEMINI_EXCLUDE_RE.search(name):
+            continue
+        low = name.lower()
+        if "flash" in low or "gemma-3" in low:
+            found.append(name)
+
+    def _rank(mid: str) -> tuple[int, str]:
+        low = mid.lower()
+        if "flash-lite" in low:
+            return (0, low)
+        if "flash" in low:
+            return (1, low)
+        return (2, low)
+
+    found.sort(key=_rank, reverse=False)
+    # Prefer newest major/minor versions first within each tier
+    found.sort(key=lambda m: (0 if "flash-lite" in m.lower() else (1 if "flash" in m.lower() else 2), [-int(x) for x in re.findall(r"\d+", m)] or [0]))
+    _GEMINI_DISCOVERY_CACHE[cache_key] = (now, found)
+    return list(found)
+
+
 async def _run_live(
     mode: str,
     case_id: str,
@@ -459,7 +527,15 @@ async def _run_live(
             else:
                 candidate_models = candidate_models[:5]
 
-        for model in candidate_models:
+        tried: set[str] = set()
+        idx = 0
+        gemini_discovered = False
+        while idx < len(candidate_models):
+            model = candidate_models[idx]
+            idx += 1
+            if model in tried:
+                continue
+            tried.add(model)
             try:
                 primed_raw, *blind_raw = await asyncio.gather(
                     _call_provider(client, provider, model, token, image_b64, primed_prompt, 0.2),
@@ -472,6 +548,11 @@ async def _run_live(
                 last_error = exc
                 if exc.status in (401, 403, 429):
                     break
+                if provider == "gemini" and exc.status == 404 and not gemini_discovered:
+                    gemini_discovered = True
+                    for dm in await _discover_gemini_models(client, token):
+                        if dm not in tried and dm not in candidate_models:
+                            candidate_models.append(dm)
                 continue
 
             latency_ms = round((time.perf_counter() - t0) * 1000.0, 1)
@@ -549,7 +630,7 @@ async def run_layer3_verification(
             models = (model,) if model else (DEFAULT_MODELS["groq"],)
             return await _run_live(mode, case_id, "groq", models, groq_key)
         if gemini_key and not provider_key:
-            models = (model,) if model else ("gemma-3-27b-it", "gemini-2.5-flash")
+            models = (model,) if model else GEMINI_MODELS
             return await _run_live(mode, case_id, "gemini", models, gemini_key)
         if hf_key:
             models = (model,) if model else HF_MODELS

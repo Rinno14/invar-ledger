@@ -32,7 +32,7 @@ const MODES: { id: Layer3Mode; title: string; badge: string; badgeCls: string; b
     title: "Live Open VLM (Free Cloud Model)",
     badge: "LIVE · $0 open model",
     badgeCls: "border-emeraldSig/50 bg-emeraldSig/10 text-[#34D399]",
-    blurb: "Open-weights Llama-4-Scout (Groq) or Gemma-3-27B (Google AI Studio) — real latency, real raw outputs, $0 no-card tier.",
+    blurb: "Gemini 3.5 Flash-Lite (Google AI Studio) or Llama-4-Scout (Groq) — real latency, real raw outputs, $0 no-card tier.",
   },
   {
     id: "byok",
@@ -224,7 +224,7 @@ export default function Layer3VisionLab() {
                     provider === "groq"
                       ? "meta-llama/llama-4-scout-17b-16e-instruct"
                       : provider === "gemini"
-                        ? "gemini-2.5-flash"
+                        ? "gemini-3.5-flash-lite"
                         : provider === "openai"
                           ? "gpt-4o-mini"
                           : "Qwen/Qwen3-VL-8B-Instruct"
