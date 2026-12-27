@@ -6,14 +6,14 @@
   <a href="#local-quickstart"><img src="https://img.shields.io/badge/python-3.11%2B-3776AB?style=flat-square&logo=python&logoColor=white" alt="Python 3.11+" /></a>
   <a href="#local-quickstart"><img src="https://img.shields.io/badge/Next.js-15-000000?style=flat-square&logo=nextdotjs&logoColor=white" alt="Next.js 15" /></a>
   <a href="#architecture"><img src="https://img.shields.io/badge/solver-OR--Tools%20MCMF%20%2B%20CP--SAT-0F766E?style=flat-square" alt="OR-Tools MCMF + CP-SAT" /></a>
-  <a href="#observed-260-scenario-steelmanned-benchmarks-seed42"><img src="https://img.shields.io/badge/tests-39%2F39%20passing-10B981?style=flat-square" alt="39/39 Tests Passing" /></a>
+  <a href="#observed-260-scenario-steelmanned-benchmarks-seed42"><img src="https://img.shields.io/badge/tests-41%2F41%20passing-10B981?style=flat-square" alt="41/41 Tests Passing" /></a>
   <a href="#observed-260-scenario-steelmanned-benchmarks-seed42"><img src="https://img.shields.io/badge/p95%20solver-4.60%20ms-3B82F6?style=flat-square" alt="4.60 ms p95 Solver" /></a>
   <a href="#license"><img src="https://img.shields.io/badge/License-MIT-F59E0B?style=flat-square" alt="License: MIT" /></a>
 </p>
 
 <p align="center">
-  <strong>Live Web App:</strong> <a href="#">[Live Vercel Demo URL]</a> &nbsp;·&nbsp;
-  <strong>Live Solver API:</strong> <a href="#">[HF Spaces API URL]</a>
+  <strong>Live Web App:</strong> <a href="https://invar-ledger.vercel.app">invar-ledger.vercel.app</a> &nbsp;·&nbsp;
+  <strong>Live Solver API:</strong> <a href="https://invar-ledger.onrender.com/api/health">invar-ledger.onrender.com</a>
 </p>
 
 **`invar-ledger`** is a full-stack, neuro-symbolic **3-Way Freight & Inventory Reconciliation Engine** (`Purchase Order ↔ Truck Bill of Lading ↔ Supplier Invoice`) backed by OR-Tools, SciPy, FastAPI, and an interactive Next.js 15 diagnostic web application. Neural models propose; physical conservation invariants, GAAP-immutable residual flow, and Python set intersection decide.
