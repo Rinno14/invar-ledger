@@ -117,7 +117,7 @@ export interface Layer2Result {
 }
 
 export type Layer3Mode = "instant" | "hf_open" | "byok";
-export type Layer3Provider = "hf" | "gemini" | "openai";
+export type Layer3Provider = "groq" | "gemini" | "openai" | "hf";
 export type CaseId = "case_a" | "case_b" | "case_c";
 
 export interface BeamEntry {

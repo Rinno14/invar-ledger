@@ -36,7 +36,7 @@ CROPS_DIR = ROOT_DIR / "benchmarks" / "sample_crops"
 
 UNIT_PRICE_CENTS = 4_000
 PO_QTY = 500
-BLIND_SAMPLES = 4
+BLIND_SAMPLES = 3
 
 PRIMED_PROMPT_TEMPLATE = (
     "Look at the handwritten damaged/short quantity inside the Bill of Lading remarks box. "
@@ -51,6 +51,7 @@ BLIND_INTERFACE = "read_roi_blind(doc_id, roi_box)"
 
 HF_ROUTER_URL = "https://router.huggingface.co/v1/chat/completions"
 HF_MODELS_URL = "https://router.huggingface.co/v1/models"
+GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"
 HF_MODELS: tuple[str, ...] = (
     "Qwen/Qwen3-VL-8B-Instruct",
     "Qwen/Qwen2.5-VL-72B-Instruct",
@@ -60,6 +61,7 @@ HF_MODELS: tuple[str, ...] = (
     "meta-llama/Llama-3.2-11B-Vision-Instruct",
 )
 DEFAULT_MODELS = {
+    "groq": "meta-llama/llama-4-scout-17b-16e-instruct",
     "hf": HF_MODELS[0],
     "gemini": "gemini-2.5-flash",
     "openai": "gpt-4o-mini",
@@ -331,7 +333,12 @@ async def _call_provider(
 ) -> str:
     if provider == "gemini":
         return await _call_gemini(client, token, model, image_b64, prompt, temperature)
-    url = "https://api.openai.com/v1/chat/completions" if provider == "openai" else HF_ROUTER_URL
+    if provider == "groq":
+        url = GROQ_URL
+    elif provider == "openai":
+        url = "https://api.openai.com/v1/chat/completions"
+    else:
+        url = HF_ROUTER_URL
     return await _call_openai_compat(client, url, token, model, image_b64, prompt, temperature)
 
 
@@ -342,18 +349,26 @@ def _format_provider_error(status: int | None, detail: str, mode: str) -> str:
     try:
         parsed = json.loads(detail)
         err = parsed.get("error", parsed) if isinstance(parsed, dict) else {}
-        if isinstance(err, dict):
+        if isinstance(err, str) and err.strip():
+            message = err.strip()
+        elif isinstance(err, dict):
             code = str(err.get("code") or "")
             if err.get("message"):
                 message = str(err["message"])
     except (ValueError, TypeError):
         pass
 
-    if code == "model_not_supported" or "not supported by any provider you have enabled" in message.lower():
+    low = message.lower()
+    if "add a card" in low or "billing/payment" in low or "pre-paid credits" in low:
         return (
-            "No vision model provider is currently enabled for this HF_TOKEN — enable free providers at "
-            "huggingface.co/settings/inference-providers (and ensure your token has 'Inference Providers' "
-            "permission), or test live with a free Gemini key in BYOK mode."
+            "Hugging Face now requires a credit card on router.huggingface.co — set a free cardless "
+            "GROQ_API_KEY (console.groq.com/keys) or GEMINI_API_KEY (aistudio.google.com/apikey) on Render, "
+            "or paste one directly in BYOK mode."
+        )
+    if code == "model_not_supported" or "not supported by any provider you have enabled" in low:
+        return (
+            "No vision model provider is currently enabled for this HF_TOKEN — add a free cardless "
+            "GROQ_API_KEY or GEMINI_API_KEY on Render, or paste one in BYOK mode."
         )
     if status in (401, 403):
         if mode == "hf_open":
@@ -526,23 +541,33 @@ async def run_layer3_verification(
         return run_instant(case_id)
 
     if mode == "hf_open":
-        token = provider_key or os.environ.get("HF_TOKEN") or os.environ.get("HUGGINGFACEHUB_API_TOKEN")
-        if not token:
-            return _fallback_payload(
-                case_id,
-                mode,
-                "requires_key_or_rate_limited",
-                "No HF_TOKEN is configured on this server. Add one in your backend environment, or switch to BYOK. "
-                "Showing calibrated replay instead.",
-            )
-        models = (model,) if model else HF_MODELS
-        return await _run_live(mode, case_id, "hf", models, token, discover_hf=(model is None))
+        groq_key = os.environ.get("GROQ_API_KEY")
+        gemini_key = os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY")
+        hf_key = provider_key or os.environ.get("HF_TOKEN") or os.environ.get("HUGGINGFACEHUB_API_TOKEN")
+
+        if groq_key and not provider_key:
+            models = (model,) if model else (DEFAULT_MODELS["groq"],)
+            return await _run_live(mode, case_id, "groq", models, groq_key)
+        if gemini_key and not provider_key:
+            models = (model,) if model else ("gemma-3-27b-it", "gemini-2.5-flash")
+            return await _run_live(mode, case_id, "gemini", models, gemini_key)
+        if hf_key:
+            models = (model,) if model else HF_MODELS
+            return await _run_live(mode, case_id, "hf", models, hf_key, discover_hf=(model is None))
+
+        return _fallback_payload(
+            case_id,
+            mode,
+            "requires_key_or_rate_limited",
+            "No free VLM key is configured on this server yet. Add a free cardless GROQ_API_KEY or "
+            "GEMINI_API_KEY on Render, or switch to BYOK. Showing calibrated replay instead.",
+        )
 
     if mode == "byok":
         if not provider_key:
             raise ValueError("BYOK mode requires the X-Provider-Key header.")
         if provider not in DEFAULT_MODELS:
-            raise ValueError("provider must be one of: hf, gemini, openai")
+            raise ValueError("provider must be one of: groq, gemini, openai, hf")
         return await _run_live(mode, case_id, provider, (model or DEFAULT_MODELS[provider],), provider_key)
 
     raise ValueError("mode must be one of: instant, hf_open, byok")

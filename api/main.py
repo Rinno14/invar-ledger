@@ -17,8 +17,21 @@ os.environ.setdefault("NUMEXPR_NUM_THREADS", "1")
 
 from fastapi import FastAPI, Header, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
+from ortools.sat.python import cp_model
 from pydantic import BaseModel, Field
 from scipy.optimize import linear_sum_assignment
+
+# Keep CP-SAT single-threaded inside the API server so 512MB cloud containers on multi-core hosts
+# never spawn 32-64 C++ search portfolio threads and OOM during /api/benchmark/run.
+if not getattr(cp_model.CpSolver.__init__, "_invar_single_worker", False):
+    _orig_cp_init = cp_model.CpSolver.__init__
+
+    def _single_worker_cp_init(self: Any, *args: Any, **kwargs: Any) -> None:
+        _orig_cp_init(self, *args, **kwargs)
+        self.parameters.num_search_workers = 1
+
+    _single_worker_cp_init._invar_single_worker = True  # type: ignore[attr-defined]
+    cp_model.CpSolver.__init__ = _single_worker_cp_init  # type: ignore[method-assign]
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 if str(ROOT_DIR) not in sys.path:
@@ -46,18 +59,30 @@ app.add_middleware(
 )
 
 
+def _free_vlm_provider() -> str | None:
+    if os.environ.get("GROQ_API_KEY"):
+        return "groq"
+    if os.environ.get("GEMINI_API_KEY") or os.environ.get("GOOGLE_API_KEY"):
+        return "gemini"
+    if os.environ.get("HF_TOKEN") or os.environ.get("HUGGINGFACEHUB_API_TOKEN"):
+        return "hf"
+    return None
+
+
 def _hf_configured() -> bool:
-    return bool(os.environ.get("HF_TOKEN") or os.environ.get("HUGGINGFACEHUB_API_TOKEN"))
+    return _free_vlm_provider() is not None
 
 
 @app.get("/api/health")
 def health() -> dict[str, Any]:
+    provider = _free_vlm_provider()
     return {
         "status": "ok",
         "version": VERSION,
         "solvers_ready": True,
         "solver_stack": "OR-Tools + SciPy ready",
-        "hf_token_configured": _hf_configured(),
+        "hf_token_configured": provider is not None,
+        "free_vlm_provider": provider,
     }
 
 

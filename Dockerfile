@@ -22,7 +22,10 @@ COPY api ./api
 COPY benchmarks ./benchmarks
 COPY assets ./assets
 
-RUN pip install --upgrade pip && pip install -e ".[api]" && chown -R user:user /app
+RUN pip install --upgrade pip \
+    && pip install --no-deps -e . \
+    && pip install "pydantic>=2.7" "numpy>=1.26" "scipy>=1.13" "ortools>=9.10" "pillow>=10.0" "scikit-learn>=1.5" "fastapi>=0.111" "uvicorn>=0.30" "httpx>=0.27" \
+    && chown -R user:user /app
 
 USER user
 EXPOSE 7860

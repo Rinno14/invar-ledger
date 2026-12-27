@@ -29,17 +29,17 @@ const MODES: { id: Layer3Mode; title: string; badge: string; badgeCls: string; b
   },
   {
     id: "hf_open",
-    title: "Live Open VLM (Hugging Face Free Model)",
-    badge: "LIVE · open model",
+    title: "Live Open VLM (Free Cloud Model)",
+    badge: "LIVE · $0 open model",
     badgeCls: "border-emeraldSig/50 bg-emeraldSig/10 text-[#34D399]",
-    blurb: "Qwen2.5-VL via the Hugging Face Inference Router. Real latency, real raw outputs. Free tiers can rate-limit.",
+    blurb: "Open-weights Llama-4-Scout (Groq) or Gemma-3-27B (Google AI Studio) — real latency, real raw outputs, $0 no-card tier.",
   },
   {
     id: "byok",
     title: "BYOK Live Mode (Bring Your Own Key)",
     badge: "LIVE · your key",
     badgeCls: "border-steelSig/50 bg-steelSig/10 text-[#60A5FA]",
-    blurb: "Paste a temporary Gemini, OpenAI or Hugging Face token to run the same test on your own quota.",
+    blurb: "Paste a free Groq or Gemini key (no credit card), or an OpenAI / HF token, to test live on your own quota.",
   },
 ];
 
@@ -209,7 +209,8 @@ export default function Layer3VisionLab() {
                   onChange={(e) => setProvider(e.target.value as Layer3Provider)}
                   className="mt-1 w-full rounded-lg border border-hairline bg-elevated px-3 py-2 text-sm text-fg"
                 >
-                  <option value="gemini">Gemini</option>
+                  <option value="groq">Groq (Llama-4-Scout · Free, No Card)</option>
+                  <option value="gemini">Gemini / Gemma-3 (Free, No Card)</option>
                   <option value="openai">OpenAI</option>
                   <option value="hf">Hugging Face</option>
                 </select>
@@ -219,7 +220,15 @@ export default function Layer3VisionLab() {
                 <input
                   value={model}
                   onChange={(e) => setModel(e.target.value)}
-                  placeholder={provider === "gemini" ? "gemini-2.5-flash" : provider === "openai" ? "gpt-4o-mini" : "Qwen/Qwen2.5-VL-7B-Instruct"}
+                  placeholder={
+                    provider === "groq"
+                      ? "meta-llama/llama-4-scout-17b-16e-instruct"
+                      : provider === "gemini"
+                        ? "gemini-2.5-flash"
+                        : provider === "openai"
+                          ? "gpt-4o-mini"
+                          : "Qwen/Qwen3-VL-8B-Instruct"
+                  }
                   className="mt-1 w-full rounded-lg border border-hairline bg-elevated px-3 py-2 font-mono text-sm text-fg placeholder:text-[#8B93A4]"
                 />
               </label>

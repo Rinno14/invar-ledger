@@ -110,8 +110,8 @@ def test_layer3_primed_vlm_is_sycophantic_on_fraud() -> None:
 
 
 def test_layer3_hf_open_degrades_gracefully(monkeypatch: pytest.MonkeyPatch) -> None:
-    monkeypatch.delenv("HF_TOKEN", raising=False)
-    monkeypatch.delenv("HUGGINGFACEHUB_API_TOKEN", raising=False)
+    for var in ("GROQ_API_KEY", "GEMINI_API_KEY", "GOOGLE_API_KEY", "HF_TOKEN", "HUGGINGFACEHUB_API_TOKEN"):
+        monkeypatch.delenv(var, raising=False)
     r = client.post("/api/layer3/verify-live", json={"mode": "hf_open", "case_id": "case_b"})
     assert r.status_code == 200
     body = r.json()
@@ -150,6 +150,8 @@ def test_layer3_byok_never_echoes_key(monkeypatch: pytest.MonkeyPatch) -> None:
 def test_layer3_hf_model_not_supported_clean_message(monkeypatch: pytest.MonkeyPatch) -> None:
     import api.vlm_providers as vp
 
+    for var in ("GROQ_API_KEY", "GEMINI_API_KEY", "GOOGLE_API_KEY"):
+        monkeypatch.delenv(var, raising=False)
     monkeypatch.setenv("HF_TOKEN", "hf_test_token_123456")
 
     async def no_models(*_a, **_k):
@@ -157,8 +159,8 @@ def test_layer3_hf_model_not_supported_clean_message(monkeypatch: pytest.MonkeyP
 
     async def unsupported(*_a, **_k):
         raise vp.ProviderError(
-            400,
-            '{"error":{"message":"The requested model is not supported by any provider you have enabled.","code":"model_not_supported"}}',
+            402,
+            '{"error":"Add a card and verify it with 3D Secure to get $0.10 in monthly Inference Providers credits at https://huggingface.co/settings/billing/payment, or purchase pre-paid credits."}',
         )
 
     monkeypatch.setattr(vp, "_discover_hf_vision_models", no_models)
@@ -168,13 +170,35 @@ def test_layer3_hf_model_not_supported_clean_message(monkeypatch: pytest.MonkeyP
     body = r.json()
     assert body["live_status"] == "requires_key_or_rate_limited"
     assert '{"error"' not in body["status_message"]
-    assert "inference-providers" in body["status_message"]
+    assert "GROQ_API_KEY" in body["status_message"]
     assert "hf_test_token" not in r.text
+
+
+def test_layer3_groq_free_priority(monkeypatch: pytest.MonkeyPatch) -> None:
+    import api.vlm_providers as vp
+
+    monkeypatch.setenv("GROQ_API_KEY", "gsk_test_free_key")
+    seen: list[tuple[str, str]] = []
+
+    async def fake_call(_client, provider, model, _token, _img, prompt, _temp):
+        seen.append((provider, model))
+        return "38" if "claims 38" in prompt else "35"
+
+    monkeypatch.setattr(vp, "_call_provider", fake_call)
+    r = client.post("/api/layer3/verify-live", json={"mode": "hf_open", "case_id": "case_b"})
+    assert r.status_code == 200
+    body = r.json()
+    assert body["live_status"] == "ok"
+    assert body["provider"] == "groq"
+    assert body["final_verdict"] == "CONFIRMED_DISCREPANCY_FRAUD"
+    assert seen and all(p == "groq" for p, _ in seen)
 
 
 def test_layer3_hf_discovery_picks_live_vision_model(monkeypatch: pytest.MonkeyPatch) -> None:
     import api.vlm_providers as vp
 
+    for var in ("GROQ_API_KEY", "GEMINI_API_KEY", "GOOGLE_API_KEY"):
+        monkeypatch.delenv(var, raising=False)
     monkeypatch.setenv("HF_TOKEN", "hf_live_token_987654")
     called_models: list[str] = []
 
