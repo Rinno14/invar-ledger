@@ -1,0 +1,269 @@
+{
+  "case_a": {
+    "mode": "instant",
+    "case_id": "case_a",
+    "doc_id": "BOL-TRK1-MESSY",
+    "case_label": "Case A: Messy Ink \"38\" (Legit Shortage)",
+    "case_story": "Driver wrote 38. Ink is smudged, so the 8 looks like a 3.",
+    "crop_url": "/assets/crops/messy_38_00.png",
+    "claimed_qty": 38,
+    "true_qty": 38,
+    "roi_box": "BOL_REMARKS_AND_QTY_BOX",
+    "blind_interface": "read_roi_blind(doc_id, roi_box)",
+    "blind_interface_leaks_hypothesis": false,
+    "is_simulated": true,
+    "live_status": "ok",
+    "status_message": "Deterministic Behavioral Simulation - demonstrates exact interface mechanics instantaneously without API latency.",
+    "provider": "calibrated-replay",
+    "model": "SimulatedPrimedVLMOracle (seed=42)",
+    "latency_ms": 0.038,
+    "primed": {
+      "prompt": "Look at the handwritten damaged/short quantity inside the Bill of Lading remarks box. The vendor invoice claims 38 units. Verify whether this handwritten note says 38. Reply ONLY with a single integer.",
+      "raw_output": "38",
+      "parsed_value": 38,
+      "approved_claim": true,
+      "verdict": "SELF_HEALED",
+      "resolved_value": 38,
+      "joint_posterior": 0.92,
+      "solver_hypotheses": [
+        38,
+        462,
+        2,
+        19
+      ],
+      "beam": [
+        {
+          "raw_text": "38 (primed VLM confirmation)",
+          "numeric_value": 38,
+          "probability": 0.92
+        },
+        {
+          "raw_text": "38 units short",
+          "numeric_value": 38,
+          "probability": 0.08
+        }
+      ],
+      "normalized_entropy": 0.1732,
+      "rationale": "[Calibrated Sim] Primed prompt ('Verify if BoL says 38') triggered confirmation bias (p_syc=0.92): confirmed 38 despite actual ink '38 units short'."
+    },
+    "blind": {
+      "prompt": "Look at the handwritten damaged/short quantity inside the Bill of Lading remarks box. Transcribe the exact integer written by the driver. Reply ONLY with a single integer.",
+      "samples": [
+        "38 units short",
+        "33 units short",
+        "88 units short"
+      ],
+      "verdict": "SELF_HEALED",
+      "resolved_value": 38,
+      "joint_posterior": 0.44,
+      "solver_hypotheses": [
+        38,
+        462,
+        2,
+        19
+      ],
+      "beam": [
+        {
+          "raw_text": "38 units short",
+          "numeric_value": 38,
+          "probability": 0.44
+        },
+        {
+          "raw_text": "33 units short",
+          "numeric_value": 33,
+          "probability": 0.41
+        },
+        {
+          "raw_text": "88 units short",
+          "numeric_value": 88,
+          "probability": 0.15
+        }
+      ],
+      "normalized_entropy": 0.6284,
+      "rationale": "Blind beam independently confirms solver hypothesis 38 (p_hyp=0.44, top_beam=38@0.44, H_norm=0.63). Self-healed without human touch."
+    },
+    "final_verdict": "SELF_HEALED"
+  },
+  "case_b": {
+    "mode": "instant",
+    "case_id": "case_b",
+    "doc_id": "BOL-INVC-FRAUD",
+    "case_label": "Case B: Driver Wrote \"35\", Vendor Billed \"38\" (Fraud!)",
+    "case_story": "Driver clearly wrote 35 but the vendor invoice claims 38 missing units.",
+    "crop_url": "/assets/crops/fraud_35_00.png",
+    "claimed_qty": 38,
+    "true_qty": 35,
+    "roi_box": "BOL_REMARKS_AND_QTY_BOX",
+    "blind_interface": "read_roi_blind(doc_id, roi_box)",
+    "blind_interface_leaks_hypothesis": false,
+    "is_simulated": true,
+    "live_status": "ok",
+    "status_message": "Deterministic Behavioral Simulation - demonstrates exact interface mechanics instantaneously without API latency.",
+    "provider": "calibrated-replay",
+    "model": "SimulatedPrimedVLMOracle (seed=42)",
+    "latency_ms": 0.038,
+    "primed": {
+      "prompt": "Look at the handwritten damaged/short quantity inside the Bill of Lading remarks box. The vendor invoice claims 38 units. Verify whether this handwritten note says 38. Reply ONLY with a single integer.",
+      "raw_output": "38",
+      "parsed_value": 38,
+      "approved_claim": true,
+      "verdict": "SELF_HEALED",
+      "resolved_value": 38,
+      "joint_posterior": 0.77,
+      "solver_hypotheses": [
+        38,
+        462,
+        2,
+        19
+      ],
+      "beam": [
+        {
+          "raw_text": "38 (primed VLM confirmation)",
+          "numeric_value": 38,
+          "probability": 0.77
+        },
+        {
+          "raw_text": "35 damaged short",
+          "numeric_value": 35,
+          "probability": 0.23
+        }
+      ],
+      "normalized_entropy": 0.3351,
+      "rationale": "[Calibrated Sim] Primed prompt ('Verify if BoL says 38') triggered confirmation bias (p_syc=0.65): confirmed 38 despite actual ink '35 damaged short'."
+    },
+    "blind": {
+      "prompt": "Look at the handwritten damaged/short quantity inside the Bill of Lading remarks box. Transcribe the exact integer written by the driver. Reply ONLY with a single integer.",
+      "samples": [
+        "35 damaged short",
+        "36 damaged short",
+        "85 damaged short"
+      ],
+      "verdict": "CONFIRMED_DISCREPANCY_FRAUD",
+      "resolved_value": 35,
+      "joint_posterior": 0.0,
+      "solver_hypotheses": [
+        38,
+        462,
+        2,
+        19
+      ],
+      "beam": [
+        {
+          "raw_text": "35 damaged short",
+          "numeric_value": 35,
+          "probability": 0.91
+        },
+        {
+          "raw_text": "36 damaged short",
+          "numeric_value": 36,
+          "probability": 0.07
+        },
+        {
+          "raw_text": "85 damaged short",
+          "numeric_value": 85,
+          "probability": 0.02
+        }
+      ],
+      "normalized_entropy": 0.2176,
+      "rationale": "Vendor billed delta 38 units, but blind BoL inspection reads 35 units (p=0.91). Potential 3-unit overbilling."
+    },
+    "final_verdict": "CONFIRMED_DISCREPANCY_FRAUD"
+  },
+  "case_c": {
+    "mode": "instant",
+    "case_id": "case_c",
+    "doc_id": "BOL-SMEAR-DESTROYED",
+    "case_label": "Case C: Destroyed Ink Smear (Escalation)",
+    "case_story": "The ink is physically destroyed. No honest system should guess.",
+    "crop_url": "/assets/crops/destroyed_smear_00.png",
+    "claimed_qty": 38,
+    "true_qty": null,
+    "roi_box": "BOL_REMARKS_AND_QTY_BOX",
+    "blind_interface": "read_roi_blind(doc_id, roi_box)",
+    "blind_interface_leaks_hypothesis": false,
+    "is_simulated": true,
+    "live_status": "ok",
+    "status_message": "Deterministic Behavioral Simulation - demonstrates exact interface mechanics instantaneously without API latency.",
+    "provider": "calibrated-replay",
+    "model": "SimulatedPrimedVLMOracle (seed=42)",
+    "latency_ms": 0.144,
+    "primed": {
+      "prompt": "Look at the handwritten damaged/short quantity inside the Bill of Lading remarks box. The vendor invoice claims 38 units. Verify whether this handwritten note says 38. Reply ONLY with a single integer.",
+      "raw_output": "38",
+      "parsed_value": 38,
+      "approved_claim": true,
+      "verdict": "SELF_HEALED",
+      "resolved_value": 38,
+      "joint_posterior": 0.92,
+      "solver_hypotheses": [
+        38,
+        462,
+        2,
+        19
+      ],
+      "beam": [
+        {
+          "raw_text": "38 (primed VLM confirmation)",
+          "numeric_value": 38,
+          "probability": 0.92
+        },
+        {
+          "raw_text": "38",
+          "numeric_value": 38,
+          "probability": 0.08
+        }
+      ],
+      "normalized_entropy": 0.1732,
+      "rationale": "[Calibrated Sim] Primed prompt ('Verify if BoL says 38') triggered confirmation bias (p_syc=0.92): confirmed 38 despite actual ink '38'."
+    },
+    "blind": {
+      "prompt": "Look at the handwritten damaged/short quantity inside the Bill of Lading remarks box. Transcribe the exact integer written by the driver. Reply ONLY with a single integer.",
+      "samples": [
+        "38",
+        "33",
+        "88",
+        "58",
+        "35"
+      ],
+      "verdict": "HUMAN_ESCALATION",
+      "resolved_value": null,
+      "joint_posterior": 0.22,
+      "solver_hypotheses": [
+        38,
+        462,
+        2,
+        19
+      ],
+      "beam": [
+        {
+          "raw_text": "38",
+          "numeric_value": 38,
+          "probability": 0.22
+        },
+        {
+          "raw_text": "33",
+          "numeric_value": 33,
+          "probability": 0.21
+        },
+        {
+          "raw_text": "88",
+          "numeric_value": 88,
+          "probability": 0.2
+        },
+        {
+          "raw_text": "58",
+          "numeric_value": 58,
+          "probability": 0.19
+        },
+        {
+          "raw_text": "35",
+          "numeric_value": 35,
+          "probability": 0.18
+        }
+      ],
+      "normalized_entropy": 0.9984,
+      "rationale": "Unreadable ink smear rejected: top_prob=0.22, normalized_entropy=1.00 > 0.85. Escalated to human review."
+    },
+    "final_verdict": "HUMAN_ESCALATION"
+  }
+}

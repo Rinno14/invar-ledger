@@ -1,0 +1,94 @@
+{
+  "total_scenarios": 260,
+  "seed": 42,
+  "suite_breakdown": {
+    "A": 40,
+    "B": 40,
+    "C": 40,
+    "D": 40,
+    "E": 40,
+    "F": 40,
+    "G": 20
+  },
+  "deterministic_solver_benchmarks": {
+    "invar_ledger": {
+      "opaque_sku_uom_f1": 98.33,
+      "auto_approve_precision_pct": 100.0,
+      "auto_approved_count": 70,
+      "hitl_abstention_rate_known_pct": 41.67,
+      "suite_g_safe_abstention_rate_pct": 100.0,
+      "suite_g_unsafe_auto_approvals": 0,
+      "new_sku_false_map_rate_pct": 0.0,
+      "double_bill_aggregate_catch_rate_pct": 100.0,
+      "double_bill_violator_attribution_pct": 100.0,
+      "illegal_closed_ledger_mutations": 0,
+      "symbolic_solver_p50_latency_ms": 3.6,
+      "symbolic_solver_p95_latency_ms": 4.6
+    },
+    "baseline_steelmanned": {
+      "opaque_sku_uom_f1": 32.56,
+      "auto_approve_precision_pct": 53.85,
+      "auto_approved_count": 52,
+      "hitl_abstention_rate_known_pct": 0.0,
+      "suite_g_safe_abstention_rate_pct": 100.0,
+      "suite_g_unsafe_auto_approvals": 0,
+      "new_sku_false_map_rate_pct": 60.0,
+      "greedy_1to1_double_bill_catch_rate_pct": 0.0,
+      "unfrozen_mcmf_aggregate_catch_rate_pct": 100.0,
+      "unfrozen_mcmf_violator_attribution_pct": 0.0,
+      "unfrozen_mcmf_illegal_gaap_mutations": 80,
+      "symbolic_solver_p50_latency_ms": 1.76,
+      "symbolic_solver_p95_latency_ms": 2.23
+    }
+  },
+  "layer3_anti_sycophancy_simulation": {
+    "evaluation_type": "calibrated_behavioral_simulation",
+    "live_vlm_script": "python benchmarks/run_live_vlm_sycophancy.py",
+    "invar_blind_beam": {
+      "messy_ink_self_heal_rate_pct": 100.0,
+      "sycophantic_fraud_approval_rate_pct": 0.0
+    },
+    "baseline_unprimed_threshold_065": {
+      "messy_ink_self_heal_rate_pct": 25.0,
+      "sycophantic_fraud_approval_rate_pct": 0.0
+    },
+    "baseline_primed_vlm_sim": {
+      "messy_ink_self_heal_rate_pct": 92.5,
+      "sycophantic_fraud_approval_rate_pct": 65.0
+    }
+  },
+  "invar_failure_cases": [
+    {
+      "scenario_id": "SUITE-C-014",
+      "suite": "C",
+      "line_id": "SC-L-014",
+      "action": "MATCHED_NEEDS_REVIEW",
+      "expected": [
+        "SKU-TARGET-014",
+        50
+      ],
+      "predicted": [
+        "SKU-TARGET-014",
+        48
+      ],
+      "confidence": 0.7519,
+      "rationale": "sku=SKU-TARGET-014, k*=48, eps_p=0.0000, eps_w=-1.0000, alpha_text=0.010, strong_invariants=1, haircut=True, score=0.7519"
+    },
+    {
+      "scenario_id": "SUITE-C-029",
+      "suite": "C",
+      "line_id": "SC-L-029",
+      "action": "MATCHED_NEEDS_REVIEW",
+      "expected": [
+        "SKU-TARGET-029",
+        50
+      ],
+      "predicted": [
+        "SKU-TARGET-029",
+        48
+      ],
+      "confidence": 0.7519,
+      "rationale": "sku=SKU-TARGET-029, k*=48, eps_p=0.0000, eps_w=-1.0000, alpha_text=0.010, strong_invariants=1, haircut=True, score=0.7519"
+    }
+  ]
+}

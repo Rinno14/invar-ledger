@@ -1,0 +1,245 @@
+{
+  "on": {
+    "lock_paid_ledger": true,
+    "engine": "ImmutableTemporalFlowEngine",
+    "nodes": [
+      {
+        "id": "po99",
+        "label": "PO #99 (1,200 ea)",
+        "kind": "po"
+      },
+      {
+        "id": "truck1",
+        "label": "Truck 1 (480 good)",
+        "kind": "truck"
+      },
+      {
+        "id": "truck2",
+        "label": "Truck 2 (360 good)",
+        "kind": "truck"
+      },
+      {
+        "id": "rma",
+        "label": "RMA / Quarantine (24 dmg)",
+        "kind": "rma"
+      },
+      {
+        "id": "invA",
+        "label": "Invoice A (PAID, 600 ea)",
+        "kind": "paid"
+      },
+      {
+        "id": "invB",
+        "label": "Invoice B (OPEN, 240 ea)",
+        "kind": "open"
+      },
+      {
+        "id": "invC",
+        "label": "Invoice C (OPEN, 120 ea)",
+        "kind": "open"
+      },
+      {
+        "id": "penalty",
+        "label": "UNBACKED PENALTY HUB",
+        "kind": "penalty"
+      }
+    ],
+    "links": [
+      {
+        "source": "po99",
+        "target": "truck1",
+        "value": 504,
+        "kind": "supply"
+      },
+      {
+        "source": "po99",
+        "target": "truck2",
+        "value": 360,
+        "kind": "supply"
+      },
+      {
+        "source": "truck1",
+        "target": "rma",
+        "value": 24,
+        "kind": "damaged"
+      },
+      {
+        "source": "truck1",
+        "target": "invA",
+        "value": 480,
+        "kind": "frozen"
+      },
+      {
+        "source": "truck2",
+        "target": "invA",
+        "value": 120,
+        "kind": "frozen"
+      },
+      {
+        "source": "truck2",
+        "target": "invB",
+        "value": 240,
+        "kind": "flow"
+      },
+      {
+        "source": "penalty",
+        "target": "invC",
+        "value": 120,
+        "kind": "unbacked"
+      }
+    ],
+    "gaap_violations": 0,
+    "violator_invoice": "INV-C",
+    "attribution_correct": true,
+    "unbacked_invoice_deltas": {
+      "INV-B-L1": 0,
+      "INV-C-L1-FRAUD": 120
+    },
+    "unbacked_amount_cents": 465600,
+    "shared_fee_allocations": {
+      "FEE-FUEL-300": {
+        "PO-99": 30000,
+        "PO-104": 0
+      }
+    },
+    "damaged_rma_units": {
+      "TRK-1-DAMAGED": 24
+    },
+    "dispute_proof": {
+      "invoice_id": "INV-C-L1-FRAUD",
+      "po_id": "PO-99",
+      "canonical_sku_id": "SKU-VALVE-2SS",
+      "overbilled_qty": 120,
+      "overbilled_amount_cents": 465600,
+      "iis_conflicting_atoms": [
+        "TRK-1-GOOD",
+        "TRK-2-GOOD",
+        "INV-A-L1",
+        "INV-B-L1",
+        "INV-C-L1-FRAUD"
+      ],
+      "settled_allocations_cited": [
+        {
+          "receipt_atom_id": "TRK-1-GOOD",
+          "invoice_atom_id": "INV-A-L1",
+          "allocated_qty": 480,
+          "locked_at_day": 5
+        },
+        {
+          "receipt_atom_id": "TRK-2-GOOD",
+          "invoice_atom_id": "INV-A-L1",
+          "allocated_qty": 120,
+          "locked_at_day": 5
+        }
+      ],
+      "remaining_receipt_capacity": 0,
+      "human_summary": "Invoice INV-C (INV-C-L1-FRAUD) overbills PO-99 by 120 units ($4,656.00): Total verified good receipts = 840 (TRK-1: 480, TRK-2: 360); Frozen PAID Invoice INV-A-L1 consumed 600; Open Invoice INV-B-L1 consumed 240; Residual capacity = 0."
+    },
+    "solve_time_ms": 3.681
+  },
+  "off": {
+    "lock_paid_ledger": false,
+    "engine": "NaiveReconciler.reconcile_unfrozen_global_mcmf",
+    "nodes": [
+      {
+        "id": "po99",
+        "label": "PO #99 (1,200 ea)",
+        "kind": "po"
+      },
+      {
+        "id": "truck1",
+        "label": "Truck 1 (480 good)",
+        "kind": "truck"
+      },
+      {
+        "id": "truck2",
+        "label": "Truck 2 (360 good)",
+        "kind": "truck"
+      },
+      {
+        "id": "rma",
+        "label": "RMA / Quarantine (24 dmg)",
+        "kind": "rma"
+      },
+      {
+        "id": "invA",
+        "label": "Invoice A (PAID, 600 ea)",
+        "kind": "paid"
+      },
+      {
+        "id": "invB",
+        "label": "Invoice B (OPEN, 240 ea)",
+        "kind": "open"
+      },
+      {
+        "id": "invC",
+        "label": "Invoice C (OPEN, 120 ea)",
+        "kind": "open"
+      },
+      {
+        "id": "penalty",
+        "label": "UNBACKED PENALTY HUB",
+        "kind": "penalty"
+      }
+    ],
+    "links": [
+      {
+        "source": "po99",
+        "target": "truck1",
+        "value": 504,
+        "kind": "supply"
+      },
+      {
+        "source": "po99",
+        "target": "truck2",
+        "value": 360,
+        "kind": "supply"
+      },
+      {
+        "source": "truck1",
+        "target": "rma",
+        "value": 24,
+        "kind": "damaged"
+      },
+      {
+        "source": "truck1",
+        "target": "invA",
+        "value": 480,
+        "kind": "flow"
+      },
+      {
+        "source": "truck2",
+        "target": "invB",
+        "value": 240,
+        "kind": "flow"
+      },
+      {
+        "source": "truck2",
+        "target": "invC",
+        "value": 120,
+        "kind": "flow"
+      },
+      {
+        "source": "penalty",
+        "target": "invA",
+        "value": 120,
+        "kind": "unbacked"
+      }
+    ],
+    "gaap_violations": 1,
+    "violator_invoice": "INV-A",
+    "attribution_correct": false,
+    "unbacked_invoice_deltas": {
+      "INV-A-L1": 120,
+      "INV-B-L1": 0,
+      "INV-C-L1-FRAUD": 0
+    },
+    "unbacked_amount_cents": null,
+    "shared_fee_allocations": {},
+    "damaged_rma_units": {
+      "TRK-1-DAMAGED": 24
+    },
+    "dispute_proof": null,
+    "solve_time_ms": 0.041
+  }
+}

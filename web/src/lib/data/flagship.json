@@ -1,0 +1,13 @@
+{
+  "stage_latencies_ms": {
+    "layer1_sku_ms": 0.775,
+    "layer2_flow_ms": 2.393,
+    "contract_dsl_ms": 0.007,
+    "layer3_vision_ms": 0.014
+  },
+  "total_latency_ms": 3.195,
+  "unbacked_invoice_deltas": {
+    "INV-B-L1": 0,
+    "INV-C-L1-FRAUD": 120
+  }
+}
