@@ -1,7 +1,7 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { CheckCircle2, ChevronDown, Loader2, RefreshCw, Scale } from "lucide-react";
+import { CheckCircle2, ChevronDown, Loader2, RefreshCw, Scale, Weight } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import DualMetricCard from "@/components/DualMetricCard";
@@ -39,7 +39,7 @@ export default function BenchmarkSuite({
   const [source, setSource] = useState<EngineSource>("client");
   const [running, setRunning] = useState(false);
   const [auditOpen, setAuditOpen] = useState(false);
-  const [twinView, setTwinView] = useState<"50" | "48">("50");
+  const [withWeight, setWithWeight] = useState(false);
   const [runNote, setRunNote] = useState<string>("Verified 260-scenario snapshot (seed=42)");
 
   useEffect(() => {
@@ -97,7 +97,7 @@ export default function BenchmarkSuite({
   ];
 
   return (
-    <section id="outcomes" className="relative scroll-mt-28 bg-paper pb-20 pt-16 text-ink">
+    <section id="outcomes" className="bg-paper-grain relative scroll-mt-28 pb-20 pt-16 text-ink">
       <span id="benchmarks" className="absolute -top-28" aria-hidden />
 
       {/* Chapter 4 Header */}
@@ -135,40 +135,125 @@ export default function BenchmarkSuite({
               <p className="text-base text-ink">{HONEST_ENGINEERING.plain}</p>
               <p>{HONEST_ENGINEERING.safeguard}</p>
 
-              {/* Interactive Algebraic Twin Toggle */}
-              <div className="grid gap-3 font-mono text-xs sm:grid-cols-2">
-                <button
-                  type="button"
-                  onClick={() => setTwinView("50")}
-                  onMouseEnter={() => setTwinView("50")}
-                  className={`rounded-xl border p-3.5 text-left transition ${
-                    twinView === "50"
-                      ? "border-verified bg-[#ECFDF5] text-[#064E3B]"
-                      : "border-paperBorder bg-paper text-slateInk hover:border-ink/30"
-                  }`}
-                >
-                  <p className="text-[11px] opacity-80">True shipment (50-pack @ −4% bulk)</p>
-                  <p className="mt-1 text-base font-bold text-ink">50 × 0.96 = 48.00 × list</p>
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setTwinView("48")}
-                  onMouseEnter={() => setTwinView("48")}
-                  className={`rounded-xl border p-3.5 text-left transition ${
-                    twinView === "48"
-                      ? "border-review bg-[#FEF3C7] text-[#92400E]"
-                      : "border-paperBorder bg-paper text-slateInk hover:border-ink/30"
-                  }`}
-                >
-                  <p className="text-[11px] opacity-80">Algebraic twin (48-pack @ list)</p>
-                  <p className="mt-1 text-base font-bold text-ink">48 × 1.00 = 48.00 × list (ε = 0)</p>
-                </button>
+              {/* Static Side-by-Side Algebraic Twin Evidence (no false button affordance) */}
+              <div className="rounded-xl border border-paperBorder bg-paper p-4">
+                <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
+                  <span className="font-mono text-[10.5px] font-bold uppercase tracking-wider text-metaInk">
+                    Algebraic Price Collision (Zero Price Delta)
+                  </span>
+                  <span className="rounded-full border border-[#D97706]/35 bg-[#FEF3C7] px-2.5 py-0.5 font-mono text-[10.5px] font-bold text-[#92400E]">
+                    IDENTICAL TO THE PENNY · ε = $0.00
+                  </span>
+                </div>
+                <div className="grid items-center gap-3 font-mono text-xs sm:grid-cols-[1fr_auto_1fr]">
+                  <div className="rounded-lg border border-paperBorder bg-white p-3">
+                    <p className="text-[11px] text-metaInk">True shipment (50-pack @ −4%)</p>
+                    <p className="mt-1 text-[15px] font-bold text-ink">50 × 0.96 = 48.00 × list</p>
+                  </div>
+                  <span
+                    aria-hidden
+                    className="mx-auto grid h-7 w-7 place-items-center rounded-full border border-paperBorder bg-white font-mono text-sm font-extrabold text-review"
+                  >
+                    ≡
+                  </span>
+                  <div className="rounded-lg border border-paperBorder bg-white p-3">
+                    <p className="text-[11px] text-metaInk">Algebraic twin (48-pack @ list)</p>
+                    <p className="mt-1 text-[15px] font-bold text-ink">48 × 1.00 = 48.00 × list</p>
+                  </div>
+                </div>
               </div>
-              <p className="font-mono text-xs text-metaInk">
-                {twinView === "50"
-                  ? "Actual vendor invoice: 50 units with 4% discount, but BoL weight & PO context are both missing → only 1 strong invariant → ×0.85 confidence haircut."
-                  : "Algebraic twin: 48 units at list price hits the exact same cent (ε_price = 0.0000). Haircut drops score to 0.7519 (< 0.88) so it escalates safely to human review."}
-              </p>
+
+              {/* Click-Driven Interactive Gravity Tie-Breaker (strictly onClick, zero hover hijack) */}
+              <div className="rounded-xl border border-paperBorder bg-paper/80 p-4">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <p className="flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-wider text-ink">
+                    <Weight size={13} className="text-verified" aria-hidden />
+                    Interactive Proof: Break the Algebraic Tie
+                  </p>
+                  <span className="font-hand -rotate-1 text-xl font-bold leading-none text-[#C81E1E]">
+                    {withWeight ? "✓ gravity broke the tie!" : "click to test with truck weight ↓"}
+                  </span>
+                </div>
+
+                <div
+                  role="tablist"
+                  aria-label="Simulate truck scale weight tie-breaker"
+                  className="mt-3 grid gap-2 sm:grid-cols-2"
+                >
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={!withWeight}
+                    onClick={() => setWithWeight(false)}
+                    className={`rounded-xl border px-3.5 py-2.5 text-left font-mono text-xs font-bold transition ${
+                      !withWeight
+                        ? "border-review bg-[#FEF3C7] text-[#92400E] shadow-sm"
+                        : "border-paperBorder bg-white text-slateInk hover:border-ink/40 hover:text-ink"
+                    }`}
+                  >
+                    As Billed: BoL Weight Missing
+                    <span className="mt-0.5 block font-sans text-[11px] font-medium opacity-85">
+                      1 invariant (price only) → ×0.85 haircut
+                    </span>
+                  </button>
+                  <button
+                    type="button"
+                    role="tab"
+                    aria-selected={withWeight}
+                    onClick={() => setWithWeight(true)}
+                    className={`rounded-xl border px-3.5 py-2.5 text-left font-mono text-xs font-bold transition ${
+                      withWeight
+                        ? "border-verified bg-[#ECFDF5] text-[#065F46] shadow-sm"
+                        : "border-paperBorder bg-white text-slateInk hover:border-verified hover:text-ink"
+                    }`}
+                  >
+                    + Inject Truck Scale Mass (125.0 kg)
+                    <span className="mt-0.5 block font-sans text-[11px] font-medium opacity-85">
+                      2 invariants (price + gravity) → tie broken
+                    </span>
+                  </button>
+                </div>
+
+                {/* Live animated confidence & verdict response */}
+                <div className="mt-3.5 rounded-xl border border-paperBorder bg-white p-3.5">
+                  <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
+                    <span className="text-slateInk">
+                      Confidence:{" "}
+                      <b className={withWeight ? "text-verified" : "text-review"}>
+                        {withWeight ? "0.9640" : "0.7519"}
+                      </b>{" "}
+                      <span className="text-metaInk">(auto-approve ≥ 0.88)</span>
+                    </span>
+                    <span
+                      className={`rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${
+                        withWeight
+                          ? "border-[#0F766E]/40 bg-[#ECFDF5] text-[#065F46]"
+                          : "border-[#D97706]/40 bg-[#FEF3C7] text-[#92400E]"
+                      }`}
+                    >
+                      {withWeight ? "AUTO_APPROVE · Locked k=50" : "MATCHED_NEEDS_REVIEW"}
+                    </span>
+                  </div>
+                  <div className="relative mt-2 h-2.5 rounded-full bg-[#E5E3DC]">
+                    <motion.div
+                      animate={{ width: withWeight ? "96.4%" : "75.19%" }}
+                      transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                      className={`h-full rounded-full ${withWeight ? "bg-verified" : "bg-review"}`}
+                    />
+                    <span
+                      aria-hidden
+                      title="0.88 auto-approve gate"
+                      className="absolute -top-1 bottom-[-4px] w-0.5 bg-ink"
+                      style={{ left: "88%" }}
+                    />
+                  </div>
+                  <p className="mt-2.5 font-mono text-[11.5px] leading-relaxed text-slateInk">
+                    {withWeight
+                      ? "125.0 kg net ÷ 2.5 kg/ea = 50.0 units exact (k=48 leaves 5.0 kg unexplained mass). Missing-modality haircut lifts → locked onto k=50."
+                      : "Only 1 physical invariant (price) is present and both k=50 and k=48 hit ε = 0. Haircut drops confidence to 0.7519 → safely escalated to human review."}
+                  </p>
+                </div>
+              </div>
             </div>
 
             <div className="rounded-xl border border-paperBorder bg-paper p-4">

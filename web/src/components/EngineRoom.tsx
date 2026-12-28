@@ -1,18 +1,19 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { EyeOff, Lock, Scale } from "lucide-react";
+import { ArrowRight, EyeOff, Lock, Scale } from "lucide-react";
 
+import HandSketchNote from "@/components/HandSketchNote";
 import Layer1Lab from "@/components/Layer1Lab";
 import Layer2FlowLab from "@/components/Layer2FlowLab";
 import Layer3VisionLab from "@/components/Layer3VisionLab";
 
 export type EngineTab = 1 | 2 | 3;
 
-const TABS: { id: EngineTab; code: string; label: string; sub: string; icon: typeof Scale }[] = [
-  { id: 1, code: "01", label: "Opaque SKUs", sub: "Price & weight physics", icon: Scale },
-  { id: 2, code: "02", label: "Paid Ledger Lock", sub: "GAAP flow & IIS proof", icon: Lock },
-  { id: 3, code: "03", label: "Blind Vision", sub: "Anti-sycophancy arbiter", icon: EyeOff },
+const TABS: { id: EngineTab; code: string; label: string; sub: string; metric: string; icon: typeof Scale }[] = [
+  { id: 1, code: "01", label: "Opaque SKUs", sub: "Price & weight physics", metric: "98.3% F1", icon: Scale },
+  { id: 2, code: "02", label: "Paid Ledger Lock", sub: "GAAP flow & IIS proof", metric: "0 rewrites", icon: Lock },
+  { id: 3, code: "03", label: "Blind Vision", sub: "Anti-sycophancy arbiter", metric: "Live AI", icon: EyeOff },
 ];
 
 export default function EngineRoom({
@@ -23,7 +24,67 @@ export default function EngineRoom({
   onTabChange: (tab: EngineTab) => void;
 }) {
   return (
-    <section id="engine-room" className="scroll-mt-28 bg-paper px-3 py-8 sm:px-6 sm:py-12">
+    <section id="engine-room" className="bg-paper-grain scroll-mt-28 px-3 py-8 sm:px-6 sm:py-12">
+      {/* Compact Perforated Freight Manifest / Pipeline Telemetry Strip (Light -> Dark editorial bridge) */}
+      <div className="relative mx-auto mb-5 max-w-[1320px]">
+        <div className="relative flex flex-wrap items-center justify-between gap-3 rounded-2xl border border-dashed border-[#CFCBC0] bg-white/90 px-5 py-3 shadow-sm">
+          {/* Semicircular archival punch-card notches */}
+          <span
+            aria-hidden
+            className="pointer-events-none absolute -left-2.5 top-1/2 hidden h-5 w-5 -translate-y-1/2 rounded-full border-r border-dashed border-[#CFCBC0] bg-paper sm:block"
+          />
+          <span
+            aria-hidden
+            className="pointer-events-none absolute -right-2.5 top-1/2 hidden h-5 w-5 -translate-y-1/2 rounded-full border-l border-dashed border-[#CFCBC0] bg-paper sm:block"
+          />
+
+          <div className="flex items-center gap-2 font-mono text-[11px] font-bold uppercase tracking-[0.14em] text-metaInk">
+            <span className="h-2 w-2 rounded-full bg-verified" aria-hidden />
+            Audit Pipeline · PO #99 ↔ BoL ↔ Inv
+          </div>
+
+          <div className="flex flex-wrap items-center gap-1.5 sm:gap-2">
+            {TABS.map((tab, idx) => {
+              const active = activeTab === tab.id;
+              return (
+                <div key={tab.id} className="flex items-center gap-1.5 sm:gap-2">
+                  <button
+                    type="button"
+                    onClick={() => onTabChange(tab.id)}
+                    className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 font-mono text-[11px] font-semibold transition ${
+                      active
+                        ? "border-ink bg-ink text-paper shadow-sm"
+                        : "border-paperBorder bg-paper text-slateInk hover:border-verified hover:text-ink"
+                    }`}
+                  >
+                    <span>L{tab.id}</span>
+                    <span className="hidden sm:inline">· {tab.label}</span>
+                    <span
+                      className={`rounded-full px-1.5 py-0.5 text-[10px] font-bold ${
+                        active
+                          ? "bg-emeraldSig/25 text-[#34D399]"
+                          : tab.id === 3
+                            ? "bg-[#FEF2F2] text-[#B91C1C]"
+                            : "bg-white text-verified"
+                      }`}
+                    >
+                      {tab.metric}
+                    </span>
+                  </button>
+                  {idx < TABS.length - 1 && (
+                    <ArrowRight size={12} className="hidden text-metaInk/70 sm:block" aria-hidden />
+                  )}
+                </div>
+              );
+            })}
+          </div>
+
+          <div className="font-mono text-[11px] font-semibold text-verified">
+            4.6 ms p95 CPU
+          </div>
+        </div>
+      </div>
+
       <div className="mx-auto max-w-[1320px] overflow-hidden rounded-[28px] border border-hairline bg-obsidian text-fg shadow-[0_32px_90px_-24px_rgba(20,20,19,0.5)] sm:rounded-[36px]">
         {/* Framed industrial console header */}
         <div className="relative border-b border-hairline px-5 pb-6 pt-8 sm:px-10 sm:pt-10">
@@ -44,47 +105,69 @@ export default function EngineRoom({
               </p>
             </div>
 
-            {/* 3-Tab Segmented Workbench Bar */}
-            <div
-              role="tablist"
-              aria-label="InvarLedger engine layers"
-              className="grid shrink-0 grid-cols-3 gap-1.5 rounded-2xl border border-hairline bg-surface p-1.5"
-            >
-              {TABS.map((tab) => {
-                const active = activeTab === tab.id;
-                const Icon = tab.icon;
-                return (
-                  <button
-                    key={tab.id}
-                    type="button"
-                    role="tab"
-                    aria-selected={active}
-                    onClick={() => onTabChange(tab.id)}
-                    className={`relative z-10 flex flex-col items-start rounded-xl px-3 py-2.5 text-left transition-colors sm:px-4 ${
-                      active ? "text-obsidian" : "text-fg2 hover:text-fg"
-                    }`}
-                  >
-                    {active && (
-                      <motion.span
-                        layoutId="engine-tab-pill"
-                        transition={{ type: "spring", stiffness: 380, damping: 32 }}
-                        className="absolute inset-0 -z-10 rounded-xl bg-fg"
-                      />
-                    )}
-                    <span className="flex items-center gap-1.5 font-mono text-[11px] font-bold">
-                      <Icon size={13} aria-hidden />
-                      {tab.code} · {tab.label}
-                    </span>
-                    <span
-                      className={`mt-0.5 hidden text-[11px] sm:block ${
-                        active ? "text-obsidian/75" : "text-[#8B93A4]"
+            {/* Right column: Red handwritten "demo here!!" sketch arrow + 3-Tab Workbench Bar */}
+            <div className="flex shrink-0 flex-col items-end">
+              {/* Hand-written red auditor sketch pointing straight at 03 · Blind Vision */}
+              <div className="mb-1.5 mr-3 sm:mr-6">
+                <HandSketchNote
+                  text="demo here!!"
+                  tone="dark"
+                  arrow="curve-down"
+                  underline
+                  tilt="-rotate-6"
+                  sizeClass="text-[26px] sm:text-[31px]"
+                  onClick={() => onTabChange(3)}
+                  ariaLabel="Open 03 Blind Vision live AI demo"
+                />
+              </div>
+
+              <div
+                role="tablist"
+                aria-label="InvarLedger engine layers"
+                className="grid w-full grid-cols-3 gap-1.5 rounded-2xl border border-hairline bg-surface p-1.5 sm:w-auto"
+              >
+                {TABS.map((tab) => {
+                  const active = activeTab === tab.id;
+                  const Icon = tab.icon;
+                  return (
+                    <button
+                      key={tab.id}
+                      type="button"
+                      role="tab"
+                      aria-selected={active}
+                      onClick={() => onTabChange(tab.id)}
+                      className={`relative z-10 flex flex-col items-start rounded-xl px-3 py-2.5 text-left transition-colors sm:px-4 ${
+                        active ? "text-obsidian" : "text-fg2 hover:text-fg"
                       }`}
                     >
-                      {tab.sub}
-                    </span>
-                  </button>
-                );
-              })}
+                      {active && (
+                        <motion.span
+                          layoutId="engine-tab-pill"
+                          transition={{ type: "spring", stiffness: 380, damping: 32 }}
+                          className="absolute inset-0 -z-10 rounded-xl bg-fg"
+                        />
+                      )}
+                      <span className="flex items-center gap-1.5 font-mono text-[11px] font-bold">
+                        <Icon size={13} aria-hidden />
+                        {tab.code} · {tab.label}
+                        {tab.id === 3 && !active && (
+                          <span className="relative ml-0.5 flex h-2 w-2" aria-hidden>
+                            <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#FF5252] opacity-75" />
+                            <span className="relative inline-flex h-2 w-2 rounded-full bg-[#FF5252]" />
+                          </span>
+                        )}
+                      </span>
+                      <span
+                        className={`mt-0.5 hidden text-[11px] sm:block ${
+                          active ? "text-obsidian/75" : "text-[#8B93A4]"
+                        }`}
+                      >
+                        {tab.sub}
+                      </span>
+                    </button>
+                  );
+                })}
+              </div>
             </div>
           </div>
         </div>

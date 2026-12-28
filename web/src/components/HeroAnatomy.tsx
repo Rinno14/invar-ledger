@@ -4,6 +4,8 @@ import { AnimatePresence, motion } from "framer-motion";
 import { ChevronDown, Lock, ShieldAlert } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
 
+import HandSketchNote from "@/components/HandSketchNote";
+
 type Stack = "standard" | "invar";
 
 const STAGE_W = 760;
@@ -155,7 +157,7 @@ export default function HeroAnatomy() {
   const lineColor = invar ? "#0F766E" : "#B91C1C";
 
   return (
-    <section id="anatomy" className="relative scroll-mt-28 overflow-hidden bg-paper px-6 pb-20 pt-32">
+    <section id="anatomy" className="bg-paper-grain relative scroll-mt-28 overflow-hidden px-6 pb-20 pt-32">
       <div id="top" className="absolute top-0" />
       <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <div>
@@ -188,6 +190,26 @@ export default function HeroAnatomy() {
         </div>
 
         <div>
+          <div className="mx-auto mb-1.5 flex w-full max-w-md justify-end pr-3">
+            {!invar ? (
+              <HandSketchNote
+                text="flip to lock all 3 docs!"
+                tone="light"
+                arrow="down-right"
+                tilt="-rotate-3"
+                sizeClass="text-xl sm:text-[22px]"
+                onClick={() => {
+                  setStack("invar");
+                  setOpenCallout(null);
+                }}
+                ariaLabel="Switch to InvarLedger Engine"
+              />
+            ) : (
+              <span className="font-hand text-xl font-bold text-verified sm:text-[22px]">
+                ✓ all 3 documents locked in 4.6 ms!
+              </span>
+            )}
+          </div>
           <div
             role="tablist"
             aria-label="Choose the AI stack"
@@ -284,7 +306,12 @@ export default function HeroAnatomy() {
                 alt='Handwritten remark reading "35 damaged"'
                 className="mt-1.5 w-full rounded border border-paperBorder"
               />
-              <p className="mt-1.5 text-right font-mono text-[11px] text-slateInk">reads: “35 damaged”</p>
+              <div className="mt-1.5 flex items-baseline justify-between gap-2">
+                <span className="font-hand -rotate-2 text-[15px] font-bold leading-none text-[#C81E1E]">
+                  vendor billed 38?!
+                </span>
+                <p className="text-right font-mono text-[11px] text-slateInk">reads: “35 damaged”</p>
+              </div>
             </PaperDoc>
 
             {/* Supplier Invoices */}

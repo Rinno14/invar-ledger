@@ -4,7 +4,7 @@ import { GITHUB_URL, LINKEDIN_URL } from "@/lib/links";
 
 export default function Footer() {
   return (
-    <footer className="border-t border-paperBorder bg-paper px-6 py-12 text-ink">
+    <footer className="bg-paper-grain border-t border-paperBorder px-6 py-12 text-ink">
       <div className="mx-auto flex max-w-6xl flex-col items-start justify-between gap-6 sm:flex-row sm:items-center">
         <div>
           <p className="font-mono text-xs font-bold uppercase tracking-wider text-ink">

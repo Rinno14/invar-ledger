@@ -214,13 +214,24 @@ export default function Layer3VisionLab() {
             role="tab"
             aria-selected={mode === m.id}
             onClick={() => setMode(m.id)}
-            className={`rounded-2xl border p-4 text-left transition ${
-              mode === m.id ? "border-fg bg-elevated" : "border-hairline bg-surface hover:border-fg2"
+            className={`relative rounded-2xl border p-4 text-left transition ${
+              mode === m.id
+                ? "border-fg bg-elevated"
+                : m.id === "hf_open"
+                  ? "border-[#FF5252]/45 bg-surface hover:border-[#FF5252]"
+                  : "border-hairline bg-surface hover:border-fg2"
             }`}
           >
-            <span className={`inline-block rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-bold ${m.badgeCls}`}>
-              {m.badge}
-            </span>
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className={`inline-block rounded-full border px-2.5 py-0.5 font-mono text-[11px] font-bold ${m.badgeCls}`}>
+                {m.badge}
+              </span>
+              {m.id === "hf_open" && mode === "instant" && (
+                <span className="font-hand -rotate-2 text-[21px] font-bold leading-none text-[#FF5252] drop-shadow-[0_2px_8px_rgba(255,82,82,0.28)]">
+                  click for real live AI!! ↙
+                </span>
+              )}
+            </div>
             <span className="mt-2 block text-[15px] font-extrabold leading-snug text-fg">{m.title}</span>
             <span className="mt-1 block text-xs leading-relaxed text-fg2">{m.blurb}</span>
           </button>
@@ -256,14 +267,21 @@ export default function Layer3VisionLab() {
             </p>
           </div>
           {mode === "hf_open" && (
-            <button
-              onClick={() => void run("hf_open", caseId)}
-              disabled={loading}
-              className="flex w-full items-center justify-center gap-2 rounded-xl bg-emeraldSig px-5 py-3.5 text-sm font-extrabold text-obsidian transition hover:bg-[#34D399] disabled:cursor-not-allowed disabled:opacity-50"
-            >
-              {loading ? <Loader2 size={16} className="animate-spin" aria-hidden /> : <Play size={16} aria-hidden />}
-              {loading ? "Calling live model (1 primed + 3 blind samples)…" : `Run live test on ${caseInfo.short}`}
-            </button>
+            <div className="space-y-2">
+              <button
+                onClick={() => void run("hf_open", caseId)}
+                disabled={loading}
+                className="flex w-full items-center justify-center gap-2 rounded-xl bg-emeraldSig px-5 py-3.5 text-sm font-extrabold text-obsidian transition hover:bg-[#34D399] disabled:cursor-not-allowed disabled:opacity-50"
+              >
+                {loading ? <Loader2 size={16} className="animate-spin" aria-hidden /> : <Play size={16} aria-hidden />}
+                {loading ? "Calling live model (1 primed + 3 blind samples)…" : `Run live test on ${caseInfo.short}`}
+              </button>
+              {!current && !loading && (
+                <p className="text-center font-hand -rotate-1 text-[21px] font-bold leading-tight text-[#FF5252]">
+                  ↑ hit run — zero API key needed, live Gemini call!
+                </p>
+              )}
+            </div>
           )}
         </div>
 

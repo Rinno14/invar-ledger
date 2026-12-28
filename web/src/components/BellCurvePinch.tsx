@@ -103,7 +103,7 @@ export default function BellCurvePinch() {
   const precision = 53.85 + (100 - 53.85) * t;
 
   return (
-    <section id="philosophy" className="relative scroll-mt-28 bg-paper px-6 pb-20 pt-8">
+    <section id="philosophy" className="bg-paper-grain relative scroll-mt-28 px-6 pb-20 pt-8">
       <span id="pinch" className="absolute -top-28" aria-hidden />
       <div className="mx-auto max-w-6xl">
         <p className="font-mono text-xs font-medium uppercase tracking-[0.18em] text-verified">

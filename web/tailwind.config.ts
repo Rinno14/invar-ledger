@@ -31,6 +31,7 @@ const config: Config = {
         serif: ["var(--font-serif)"],
         sans: ["var(--font-sans)"],
         mono: ["var(--font-mono)"],
+        hand: ["var(--font-hand)"],
       },
       boxShadow: {
         paper: "0 1px 0 rgba(20,20,19,0.04), 0 8px 24px -12px rgba(20,20,19,0.18)",
