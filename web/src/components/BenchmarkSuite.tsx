@@ -130,16 +130,57 @@ export default function BenchmarkSuite({
             </span>
           </div>
 
-          <div className="mt-5 grid gap-6 lg:grid-cols-[minmax(0,1.25fr)_minmax(0,1fr)]">
-            <div className="space-y-4 text-sm leading-relaxed text-slateInk">
+          {/* Tier 1: Explanation + 120-Line Visual Outcome Breakdown */}
+          <div className="mt-5 grid gap-6 lg:grid-cols-12">
+            <div className="space-y-3 text-sm leading-relaxed text-slateInk lg:col-span-7">
               <p className="text-base text-ink">{HONEST_ENGINEERING.plain}</p>
               <p>{HONEST_ENGINEERING.safeguard}</p>
+            </div>
 
-              {/* Static Side-by-Side Algebraic Twin Evidence (no false button affordance) */}
-              <div className="rounded-xl border border-paperBorder bg-paper p-4">
+            <div className="rounded-xl border border-paperBorder bg-paper p-4 lg:col-span-5">
+              <div className="flex items-center justify-between gap-2 font-mono text-[11px] font-bold uppercase tracking-wider text-metaInk">
+                <span>120 Known Lines (Suites A–C)</span>
+                <span className="text-verified">0 Silent Errors</span>
+              </div>
+              {/* 3-segment proportional bar */}
+              <div className="mt-3 flex h-3 w-full overflow-hidden rounded-full bg-[#E5E3DC]" aria-hidden>
+                <div className="h-full bg-verified" style={{ width: "98.33%" }} />
+                <div className="h-full bg-review" style={{ width: "1.67%" }} />
+              </div>
+              <dl className="mt-3.5 space-y-2 font-mono text-xs">
+                <div className="flex items-center justify-between gap-2">
+                  <dt className="flex items-center gap-2 text-slateInk">
+                    <span className="h-2.5 w-2.5 rounded-sm bg-verified" aria-hidden />
+                    Exact SKU + Pack Decoded
+                  </dt>
+                  <dd className="font-bold text-ink">118 / 120 (98.33%)</dd>
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  <dt className="flex items-center gap-2 text-slateInk">
+                    <span className="h-2.5 w-2.5 rounded-sm bg-review" aria-hidden />
+                    Price Ties Escalated to Review
+                  </dt>
+                  <dd className="font-bold text-review">2 / 120 (1.67%)</dd>
+                </div>
+                <div className="flex items-center justify-between gap-2">
+                  <dt className="flex items-center gap-2 text-slateInk">
+                    <span className="h-2.5 w-2.5 rounded-sm border border-verified bg-[#ECFDF5]" aria-hidden />
+                    Silent Auto-Approve Errors
+                  </dt>
+                  <dd className="font-bold text-verified">0 / 120 (0.00%)</dd>
+                </div>
+              </dl>
+            </div>
+          </div>
+
+          {/* Tier 2: Matched-Height Symmetric Proof & Interactive Tie-Breaker (zero dead void) */}
+          <div className="mt-6 grid items-stretch gap-5 lg:grid-cols-2">
+            {/* Left Panel: Algebraic Twin + Exact 2 Residual Misses */}
+            <div className="flex flex-col justify-between gap-4 rounded-xl border border-paperBorder bg-paper p-4 sm:p-5">
+              <div>
                 <div className="mb-3 flex flex-wrap items-center justify-between gap-2">
                   <span className="font-mono text-[10.5px] font-bold uppercase tracking-wider text-metaInk">
-                    Algebraic Price Collision (Zero Price Delta)
+                    01 · Algebraic Price Collision
                   </span>
                   <span className="rounded-full border border-[#D97706]/35 bg-[#FEF3C7] px-2.5 py-0.5 font-mono text-[10.5px] font-bold text-[#92400E]">
                     IDENTICAL TO THE PENNY · ε = $0.00
@@ -148,7 +189,7 @@ export default function BenchmarkSuite({
                 <div className="grid items-center gap-3 font-mono text-xs sm:grid-cols-[1fr_auto_1fr]">
                   <div className="rounded-lg border border-paperBorder bg-white p-3">
                     <p className="text-[11px] text-metaInk">True shipment (50-pack @ −4%)</p>
-                    <p className="mt-1 text-[15px] font-bold text-ink">50 × 0.96 = 48.00 × list</p>
+                    <p className="mt-1 text-[14px] font-bold text-ink">50 × 0.96 = 48.00 × list</p>
                   </div>
                   <span
                     aria-hidden
@@ -158,129 +199,173 @@ export default function BenchmarkSuite({
                   </span>
                   <div className="rounded-lg border border-paperBorder bg-white p-3">
                     <p className="text-[11px] text-metaInk">Algebraic twin (48-pack @ list)</p>
-                    <p className="mt-1 text-[15px] font-bold text-ink">48 × 1.00 = 48.00 × list</p>
+                    <p className="mt-1 text-[14px] font-bold text-ink">48 × 1.00 = 48.00 × list</p>
                   </div>
                 </div>
               </div>
 
-              {/* Click-Driven Interactive Gravity Tie-Breaker (strictly onClick, zero hover hijack) */}
-              <div className="rounded-xl border border-paperBorder bg-paper/80 p-4">
-                <div className="flex flex-wrap items-center justify-between gap-2">
-                  <p className="flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-wider text-ink">
-                    <Weight size={13} className="text-verified" aria-hidden />
-                    Interactive Proof: Break the Algebraic Tie
-                  </p>
-                  <span className="font-hand -rotate-1 text-xl font-bold leading-none text-[#C81E1E]">
-                    {withWeight ? "✓ gravity broke the tie!" : "click to test with truck weight ↓"}
-                  </span>
-                </div>
-
-                <div
-                  role="tablist"
-                  aria-label="Simulate truck scale weight tie-breaker"
-                  className="mt-3 grid gap-2 sm:grid-cols-2"
-                >
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={!withWeight}
-                    onClick={() => setWithWeight(false)}
-                    className={`rounded-xl border px-3.5 py-2.5 text-left font-mono text-xs font-bold transition ${
-                      !withWeight
-                        ? "border-review bg-[#FEF3C7] text-[#92400E] shadow-sm"
-                        : "border-paperBorder bg-white text-slateInk hover:border-ink/40 hover:text-ink"
-                    }`}
-                  >
-                    As Billed: BoL Weight Missing
-                    <span className="mt-0.5 block font-sans text-[11px] font-medium opacity-85">
-                      1 invariant (price only) → ×0.85 haircut
-                    </span>
-                  </button>
-                  <button
-                    type="button"
-                    role="tab"
-                    aria-selected={withWeight}
-                    onClick={() => setWithWeight(true)}
-                    className={`rounded-xl border px-3.5 py-2.5 text-left font-mono text-xs font-bold transition ${
-                      withWeight
-                        ? "border-verified bg-[#ECFDF5] text-[#065F46] shadow-sm"
-                        : "border-paperBorder bg-white text-slateInk hover:border-verified hover:text-ink"
-                    }`}
-                  >
-                    + Inject Truck Scale Mass (125.0 kg)
-                    <span className="mt-0.5 block font-sans text-[11px] font-medium opacity-85">
-                      2 invariants (price + gravity) → tie broken
-                    </span>
-                  </button>
-                </div>
-
-                {/* Live animated confidence & verdict response */}
-                <div className="mt-3.5 rounded-xl border border-paperBorder bg-white p-3.5">
-                  <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
-                    <span className="text-slateInk">
-                      Confidence:{" "}
-                      <b className={withWeight ? "text-verified" : "text-review"}>
-                        {withWeight ? "0.9640" : "0.7519"}
-                      </b>{" "}
-                      <span className="text-metaInk">(auto-approve ≥ 0.88)</span>
-                    </span>
-                    <span
-                      className={`rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${
-                        withWeight
-                          ? "border-[#0F766E]/40 bg-[#ECFDF5] text-[#065F46]"
-                          : "border-[#D97706]/40 bg-[#FEF3C7] text-[#92400E]"
-                      }`}
+              <div>
+                <p className="mb-2.5 font-mono text-[10.5px] font-bold uppercase tracking-wider text-review">
+                  Exact 2 Residual Misses / 120 Known Lines
+                </p>
+                <div className="space-y-2.5">
+                  {data.invar_failure_cases.map((fc) => (
+                    <div
+                      key={fc.scenario_id}
+                      className="rounded-xl border border-paperBorder bg-white p-3 font-mono text-xs shadow-sm"
                     >
-                      {withWeight ? "AUTO_APPROVE · Locked k=50" : "MATCHED_NEEDS_REVIEW"}
-                    </span>
-                  </div>
-                  <div className="relative mt-2 h-2.5 rounded-full bg-[#E5E3DC]">
-                    <motion.div
-                      animate={{ width: withWeight ? "96.4%" : "75.19%" }}
-                      transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
-                      className={`h-full rounded-full ${withWeight ? "bg-verified" : "bg-review"}`}
-                    />
-                    <span
-                      aria-hidden
-                      title="0.88 auto-approve gate"
-                      className="absolute -top-1 bottom-[-4px] w-0.5 bg-ink"
-                      style={{ left: "88%" }}
-                    />
-                  </div>
-                  <p className="mt-2.5 font-mono text-[11.5px] leading-relaxed text-slateInk">
-                    {withWeight
-                      ? "125.0 kg net ÷ 2.5 kg/ea = 50.0 units exact (k=48 leaves 5.0 kg unexplained mass). Missing-modality haircut lifts → locked onto k=50."
-                      : "Only 1 physical invariant (price) is present and both k=50 and k=48 hit ε = 0. Haircut drops confidence to 0.7519 → safely escalated to human review."}
-                  </p>
+                      <div className="flex flex-wrap items-center justify-between gap-2">
+                        <span className="font-bold text-ink">
+                          {fc.scenario_id} ({fc.line_id})
+                        </span>
+                        <span
+                          className={`rounded-full border px-2.5 py-0.5 text-[10.5px] font-bold ${
+                            withWeight
+                              ? "border-[#0F766E]/40 bg-[#ECFDF5] text-[#065F46]"
+                              : "border-[#D97706]/40 bg-[#FEF3C7] text-[#92400E]"
+                          }`}
+                        >
+                          {withWeight ? "RESOLVED w/ MASS → k=50" : fc.action}
+                        </span>
+                      </div>
+                      <p className="mt-1 text-slateInk">
+                        expected <b className="text-ink">k={fc.expected[1]}</b> · predicted{" "}
+                        <b className={withWeight ? "text-verified" : "text-review"}>
+                          k={withWeight ? 50 : fc.predicted[1]}
+                        </b>{" "}
+                        · conf{" "}
+                        <b className="text-verified">
+                          {withWeight ? "0.9640" : fc.confidence.toFixed(4)}
+                        </b>
+                      </p>
+                    </div>
+                  ))}
                 </div>
               </div>
             </div>
 
-            <div className="rounded-xl border border-paperBorder bg-paper p-4">
-              <p className="font-mono text-xs font-bold uppercase tracking-wider text-review">
-                Exact 2 Residual Misses / 120 Known Lines (Suites A–C)
-              </p>
-              <div className="mt-3 space-y-2.5">
-                {data.invar_failure_cases.map((fc) => (
-                  <div
-                    key={fc.scenario_id}
-                    className="rounded-xl border border-paperBorder bg-white p-3.5 font-mono text-xs shadow-sm"
-                  >
-                    <div className="flex flex-wrap items-center justify-between gap-2">
-                      <span className="font-bold text-ink">
-                        {fc.scenario_id} ({fc.line_id})
+            {/* Right Panel: Click-Driven Interactive Gravity Tie-Breaker (label pinned strictly over right button) */}
+            <div className="flex flex-col justify-between gap-4 rounded-xl border border-paperBorder bg-paper p-4 sm:p-5">
+              <div>
+                <p className="flex items-center gap-1.5 font-mono text-[10.5px] font-bold uppercase tracking-wider text-ink">
+                  <Weight size={13} className="text-verified" aria-hidden />
+                  02 · Interactive Proof: Break the Algebraic Tie
+                </p>
+
+                {/* 2-Column Grid with Red Handwritten Prompt Locked Directly Above Column 2 */}
+                <div
+                  role="tablist"
+                  aria-label="Simulate truck scale weight tie-breaker"
+                  className="mt-3 grid items-end gap-2.5 sm:grid-cols-2"
+                >
+                  <div className="flex flex-col">
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={!withWeight}
+                      onClick={() => setWithWeight(false)}
+                      className={`w-full rounded-xl border px-3.5 py-2.5 text-left font-mono text-xs font-bold transition ${
+                        !withWeight
+                          ? "border-review bg-[#FEF3C7] text-[#92400E] shadow-sm"
+                          : "border-paperBorder bg-white text-slateInk hover:border-ink/40 hover:text-ink"
+                      }`}
+                    >
+                      As Billed: BoL Weight Missing
+                      <span className="mt-0.5 block font-sans text-[11px] font-medium opacity-85">
+                        1 invariant (price only) → ×0.85 haircut
                       </span>
-                      <span className="rounded-full border border-[#D97706]/40 bg-[#FEF3C7] px-2.5 py-0.5 text-[11px] font-bold text-[#92400E]">
-                        {fc.action}
-                      </span>
-                    </div>
-                    <p className="mt-1.5 text-slateInk">
-                      expected <b className="text-ink">k={fc.expected[1]}</b> · predicted{" "}
-                      <b className="text-review">k={fc.predicted[1]}</b> · confidence{" "}
-                      <b className="text-verified">{fc.confidence.toFixed(4)}</b> (&lt; 0.88)
-                    </p>
+                    </button>
                   </div>
-                ))}
+
+                  <div className="flex flex-col">
+                    <button
+                      type="button"
+                      onClick={() => setWithWeight(true)}
+                      className={`mb-1.5 self-center whitespace-nowrap font-hand -rotate-1 text-[20px] font-bold leading-none transition-opacity ${
+                        withWeight ? "text-verified" : "text-[#C81E1E]"
+                      }`}
+                    >
+                      {withWeight ? "✓ gravity broke the tie!" : "click to test with truck weight ↓"}
+                    </button>
+                    <button
+                      type="button"
+                      role="tab"
+                      aria-selected={withWeight}
+                      onClick={() => setWithWeight(true)}
+                      className={`w-full rounded-xl border px-3.5 py-2.5 text-left font-mono text-xs font-bold transition ${
+                        withWeight
+                          ? "border-verified bg-[#ECFDF5] text-[#065F46] shadow-sm"
+                          : "border-paperBorder bg-white text-slateInk hover:border-verified hover:text-ink"
+                      }`}
+                    >
+                      + Inject Truck Scale Mass (125.0 kg)
+                      <span className="mt-0.5 block font-sans text-[11px] font-medium opacity-85">
+                        2 invariants (price + gravity) → tie broken
+                      </span>
+                    </button>
+                  </div>
+                </div>
+              </div>
+
+              {/* Mass Conservation Check */}
+              <div className="rounded-xl border border-paperBorder bg-white p-3 font-mono text-[11.5px]">
+                <p className="mb-2 text-[10px] font-bold uppercase tracking-wider text-metaInk">
+                  Physical Mass Check (2.5 kg / valve)
+                </p>
+                {withWeight ? (
+                  <div className="grid gap-2 sm:grid-cols-2">
+                    <div className="rounded-lg border border-[#6EE7B7] bg-[#ECFDF5] px-2.5 py-1.5 text-[#065F46]">
+                      <b>k=50:</b> 125.0 kg exact ✓
+                    </div>
+                    <div className="rounded-lg border border-[#FCA5A5] bg-[#FEF2F2] px-2.5 py-1.5 text-[#991B1B]">
+                      <b>k=48:</b> 120.0 kg (−5.0 kg!) ✕
+                    </div>
+                  </div>
+                ) : (
+                  <div className="rounded-lg border border-dashed border-[#CFCBC0] bg-paper px-3 py-1.5 text-metaInk">
+                    BoL scale weight: <b className="text-ink">— MISSING —</b> (cannot distinguish k=50 from k=48)
+                  </div>
+                )}
+              </div>
+
+              {/* Live animated confidence & verdict response */}
+              <div className="rounded-xl border border-paperBorder bg-white p-3.5">
+                <div className="flex flex-wrap items-center justify-between gap-2 font-mono text-xs">
+                  <span className="text-slateInk">
+                    Confidence:{" "}
+                    <b className={withWeight ? "text-verified" : "text-review"}>
+                      {withWeight ? "0.9640" : "0.7519"}
+                    </b>{" "}
+                    <span className="text-metaInk">(gate ≥ 0.88)</span>
+                  </span>
+                  <span
+                    className={`rounded-full border px-2.5 py-0.5 text-[11px] font-bold ${
+                      withWeight
+                        ? "border-[#0F766E]/40 bg-[#ECFDF5] text-[#065F46]"
+                        : "border-[#D97706]/40 bg-[#FEF3C7] text-[#92400E]"
+                    }`}
+                  >
+                    {withWeight ? "AUTO_APPROVE · Locked k=50" : "MATCHED_NEEDS_REVIEW"}
+                  </span>
+                </div>
+                <div className="relative mt-2 h-2.5 rounded-full bg-[#E5E3DC]">
+                  <motion.div
+                    animate={{ width: withWeight ? "96.4%" : "75.19%" }}
+                    transition={{ duration: 0.45, ease: [0.22, 1, 0.36, 1] }}
+                    className={`h-full rounded-full ${withWeight ? "bg-verified" : "bg-review"}`}
+                  />
+                  <span
+                    aria-hidden
+                    title="0.88 auto-approve gate"
+                    className="absolute -top-1 bottom-[-4px] w-0.5 bg-ink"
+                    style={{ left: "88%" }}
+                  />
+                </div>
+                <p className="mt-2 font-mono text-[11px] leading-relaxed text-slateInk">
+                  {withWeight
+                    ? "125.0 kg net ÷ 2.5 kg/ea = 50.0 exact. Missing-modality haircut lifts → locked onto k=50."
+                    : "Only price is present and both k=50 & k=48 hit ε = 0. Haircut drops confidence to 0.7519 → safe human review."}
+                </p>
               </div>
             </div>
           </div>

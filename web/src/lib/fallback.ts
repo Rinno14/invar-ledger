@@ -10,6 +10,9 @@
 import type {
   BenchmarkResults,
   CaseId,
+  CustomCandidateBar,
+  CustomLineInput,
+  CustomLineResult,
   Health,
   Layer1Params,
   Layer1Result,
@@ -52,12 +55,172 @@ const BULK_TOLERANCE = 0.095;
 const BASE_PRICE = 4000;
 
 const CATALOG = [
-  { id: "SKU-VALVE-2SS", weight: 2.5, lastOrdered: 2 },
-  { id: "SKU-VALVE-DECOY-1", weight: 0.9, lastOrdered: 80 },
-  { id: "SKU-VALVE-DECOY-2", weight: 6.2, lastOrdered: 60 },
-  { id: "SKU-VALVE-DECOY-3", weight: 1.4, lastOrdered: 45 },
-  { id: "SKU-VALVE-DECOY-4", weight: 4.4, lastOrdered: 75 },
+  { id: "SKU-VALVE-2SS", name: "2-inch SS Flow Valve", weight: 2.5, lastOrdered: 2 },
+  { id: "SKU-VALVE-DECOY-1", name: "1-inch Brass Needle Valve", weight: 0.9, lastOrdered: 80 },
+  { id: "SKU-VALVE-DECOY-2", name: "3-inch Cast Iron Check Valve", weight: 6.2, lastOrdered: 60 },
+  { id: "SKU-VALVE-DECOY-3", name: "Pneumatic Solenoid Relief Valve", weight: 1.4, lastOrdered: 45 },
+  { id: "SKU-VALVE-DECOY-4", name: "High Pressure Flange Ball Valve", weight: 4.4, lastOrdered: 75 },
 ] as const;
+
+const DOMAIN_NOUNS = new Set([
+  "valve", "flange", "gasket", "steel", "stainless", "ss", "pump", "bolt", "pipe", "inch", "mm", "tape",
+  "motor", "sensor", "bearing", "seal", "hose", "clamp", "bronze", "brass", "copper", "iron", "carbon",
+  "ptfe", "viton", "teflon", "hydraulic", "pneumatic", "actuator", "solenoid", "gauge", "coupler", "fitting",
+  "adapter", "union", "washer", "nut", "fastener", "transducer", "diaphragm", "elbow", "tee", "reducer",
+  "bushing", "coupling", "strainer", "regulator", "manifold", "cylinder", "filter", "cartridge", "impeller",
+  "shaft", "housing", "assembly", "schedule", "pressure", "flow", "ball", "check", "butterfly",
+]);
+const GENERIC_CODE_PREFIXES = new Set([
+  "part", "pn", "p/n", "item", "sku", "ref", "code", "no", "id", "lot", "cat", "mat", "mfg",
+]);
+
+function computeOpaqueTextGate(rawDescription: string): number {
+  const text = rawDescription.trim();
+  if (!text) return 0.0;
+  const rawTokens = text.split(/\s+/);
+  let codeLikeCount = 0;
+  let domainWordCount = 0;
+  let meaningfulAlphaChars = 0;
+  for (const tok of rawTokens) {
+    const clean = tok.toLowerCase().replace(/^[.,;:()[\]{}"']+|[.,;:()[\]{}"']+$/g, "");
+    if (!clean) continue;
+    const subWords = clean.split(/[^a-zA-Z]+/).filter(Boolean);
+    const hasDomain = subWords.some((w) => DOMAIN_NOUNS.has(w));
+    if (hasDomain) domainWordCount += subWords.filter((w) => DOMAIN_NOUNS.has(w)).length;
+    const hasDigit = /\d/.test(clean);
+    const hasSym = /[#/_-]/.test(clean);
+    if (GENERIC_CODE_PREFIXES.has(clean)) {
+      codeLikeCount += 1;
+    } else if ((hasDigit || hasSym) && !hasDomain) {
+      codeLikeCount += 1;
+    } else {
+      const alphaOnly = clean.replace(/[^a-zA-Z]/g, "");
+      if (alphaOnly.length >= 3) meaningfulAlphaChars += alphaOnly.length;
+    }
+  }
+  const codeRatio = codeLikeCount / Math.max(1, rawTokens.length);
+  if (domainWordCount === 0 && (codeRatio >= 0.5 || meaningfulAlphaChars <= 5)) {
+    return round(Math.max(0.01, 0.04 * (1 - codeRatio)), 4);
+  }
+  const domainScore = Math.min(1, domainWordCount / 2.5);
+  const alphaLenScore = Math.min(1, meaningfulAlphaChars / 18);
+  const nonCodeScore = 1 - 0.85 * codeRatio;
+  return round(clip01((0.55 * domainScore + 0.3 * alphaLenScore + 0.15 * nonCodeScore) * nonCodeScore), 4);
+}
+
+function tokenCosineSim(a: string, b: string): number {
+  const toks = (s: string) =>
+    s
+      .toLowerCase()
+      .split(/[^a-z0-9]+/)
+      .filter((t) => t.length >= 2);
+  const A = toks(a);
+  const B = toks(b);
+  if (!A.length || !B.length) return 0;
+  const setA = new Set(A);
+  const setB = new Set(B);
+  let inter = 0;
+  setA.forEach((t) => {
+    if (setB.has(t)) inter += 1;
+  });
+  return inter / Math.sqrt(setA.size * setB.size);
+}
+
+export function simulateCustomLine(input: CustomLineInput, tau: number): CustomLineResult {
+  const desc = input.raw_description.trim() || "Part #CUSTOM-01";
+  const priceCents = Math.max(1, Math.round((Number.isFinite(input.unit_price_dollars) ? input.unit_price_dollars : 40) * 100));
+  const netKg = input.net_weight_kg !== null && Number.isFinite(input.net_weight_kg) && input.net_weight_kg > 0
+    ? input.net_weight_kg
+    : null;
+  const alpha = computeOpaqueTextGate(desc);
+  const line: LabLine = {
+    id: "CUSTOM",
+    label: `CUSTOM: ${desc}`,
+    desc,
+    ctn: input.uom === "CTN",
+    qty: 1,
+    price: priceCents,
+    gross: netKg,
+    tare: 0,
+    alpha,
+    sText: CATALOG.map((c) => round(tokenCosineSim(desc, c.name), 4)),
+    sCtx: null,
+    expectedNew: false,
+  };
+  const evals = CATALOG.map((_, j) => evaluate(line, j));
+  const escapeCost = round(1 - tau, 4);
+
+  const candidates: CustomCandidateBar[] = CATALOG.map((sku, j) => {
+    const ev = evals[j];
+    const cost = round(1 - ev.total + (ev.feasible ? 0 : 0.5), 4);
+    return {
+      sku_id: sku.id,
+      name: sku.name,
+      unit_weight_kg: sku.weight,
+      cost,
+      score: round(ev.total, 4),
+      scale_k: ev.kStar,
+      hard_feasible: ev.feasible,
+      is_winner: false,
+    };
+  });
+
+  let bestIdx = 0;
+  for (let i = 1; i < candidates.length; i++) {
+    if (candidates[i].cost < candidates[bestIdx].cost) bestIdx = i;
+  }
+  const escapeWins = candidates[bestIdx].cost >= escapeCost;
+  if (!escapeWins) candidates[bestIdx].is_winner = true;
+
+  const bestEv = evals[bestIdx];
+  const bestCand = candidates[bestIdx];
+  const textW = bestEv.weights.text ?? 0;
+
+  let action: string;
+  let status: CustomLineResult["status"];
+  let badge: string;
+  if (escapeWins) {
+    action = "CREATE_NEW_SKU";
+    status = "SAFE";
+    badge = "SAFE: CREATE_NEW_SKU (Escape Hatch Won)";
+  } else if (bestEv.haircut || bestCand.score < 0.88) {
+    action = "MATCHED_NEEDS_REVIEW";
+    status = "REVIEW";
+    badge = `REVIEW: ${bestCand.sku_id} (k=${bestCand.scale_k})`;
+  } else {
+    action = "AUTO_MATCHED";
+    status = "MATCHED";
+    badge = `AUTO_MATCHED: ${bestCand.sku_id} (k=${bestCand.scale_k})`;
+  }
+
+  return {
+    raw_description: desc,
+    unit_price_dollars: round(priceCents / 100, 2),
+    net_weight_kg: netKg,
+    uom: input.uom,
+    alpha_text: alpha,
+    text_weight_pct: round(textW * 100, 1),
+    text_muted: textW === 0,
+    action,
+    status,
+    badge,
+    matched_sku_id: escapeWins ? null : bestCand.sku_id,
+    matched_sku_name: escapeWins ? null : bestCand.name,
+    scale_k: escapeWins ? null : bestCand.scale_k,
+    confidence: escapeWins ? round(tau, 4) : bestCand.score,
+    escape_cost: escapeCost,
+    escape_wins: escapeWins,
+    haircut: bestEv.haircut,
+    k_pack_chart: Object.keys(bestEv.kRes)
+      .map(Number)
+      .sort((a, b) => a - b)
+      .map((k) => ({ k, residual: round(bestEv.kRes[k], 4), is_best: k === bestEv.kStar })),
+    candidates,
+    rationale: escapeWins
+      ? `Best SKU cost (${bestCand.cost.toFixed(2)}) ≥ escape hatch (1 − τ = ${escapeCost.toFixed(2)}) → routed safely to CREATE_NEW_SKU.`
+      : `${bestCand.sku_id} (${bestCand.name}) won at cost ${bestCand.cost.toFixed(2)} vs escape ${escapeCost.toFixed(2)} with k*=${bestCand.scale_k}${bestEv.haircut ? " (×0.85 missing-modality haircut applied)" : ""}.`,
+  };
+}
 
 interface LabLine {
   id: string;
@@ -367,5 +530,6 @@ export function simulateLayer1(p: Layer1Params): Layer1Result {
       penalized: evals.map((row) => [...row.map((e) => !e.feasible), ...lines.map(() => false)]),
       evidence: evals.map((row) => [...row.map((e) => round(e.total, 4)), ...lines.map(() => null)]),
     },
+    custom_result: p.custom_line ? simulateCustomLine(p.custom_line, p.tau) : undefined,
   };
 }

@@ -1,11 +1,45 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { AlertTriangle, CheckCircle2, ChevronDown, Info, ShieldCheck, ToggleLeft, ToggleRight } from "lucide-react";
+import { AlertTriangle, CheckCircle2, ChevronDown, FlaskConical, Info, ShieldCheck, ToggleLeft, ToggleRight } from "lucide-react";
 import { useEffect, useRef, useState } from "react";
 
-import { runLayer1, type EngineSource, type Layer1Params, type Layer1Result, type Layer1Row } from "@/lib/api";
-import { simulateLayer1 } from "@/lib/fallback";
+import {
+  runLayer1,
+  type CustomLineInput,
+  type EngineSource,
+  type Layer1Params,
+  type Layer1Result,
+  type Layer1Row,
+} from "@/lib/api";
+import { simulateCustomLine, simulateLayer1 } from "@/lib/fallback";
+
+const CUSTOM_PRESETS: { id: string; label: string; sub: string; line: CustomLineInput }[] = [
+  {
+    id: "wtf24",
+    label: "#WTF-771 · $931.20 · 60 kg",
+    sub: "24-pack SS Flow Valve",
+    line: { raw_description: "#WTF-771", unit_price_dollars: 931.2, net_weight_kg: 60.0, uom: "CTN" },
+  },
+  {
+    id: "solenoid10",
+    label: "ZZ-009 · $384 · 14 kg",
+    sub: "Gravity picks Solenoid 10-pk",
+    line: { raw_description: "ZZ-009", unit_price_dollars: 384.0, net_weight_kg: 14.0, uom: "CTN" },
+  },
+  {
+    id: "tie50",
+    label: "GLORP-X · $1,920 · no wt",
+    sub: "50×0.96 = 48.00 review",
+    line: { raw_description: "GLORP-X", unit_price_dollars: 1920.0, net_weight_kg: null, uom: "CTN" },
+  },
+  {
+    id: "quantum",
+    label: "Quantum Flux Pump · $715",
+    sub: "Escape Hatch → NEW_SKU",
+    line: { raw_description: "Quantum Flux Pump", unit_price_dollars: 715.0, net_weight_kg: 42.0, uom: "EA" },
+  },
+];
 
 const DEFAULTS: Layer1Params = { is_opaque: true, discount_pct: -3, tare_noise_kg: 0, tau: 0.62 };
 
@@ -75,13 +109,21 @@ export default function Layer1Lab() {
   const [source, setSource] = useState<EngineSource>("client");
   const [ms, setMs] = useState(0);
   const [showMatrix, setShowMatrix] = useState(false);
+  const [showSandbox, setShowSandbox] = useState(false);
+  const [customLine, setCustomLine] = useState<CustomLineInput>(CUSTOM_PRESETS[0].line);
   const [hover, setHover] = useState<{ r: number; c: number } | null>(null);
   const seq = useRef(0);
 
+  const customRes =
+    showSandbox && res.custom_result
+      ? res.custom_result
+      : simulateCustomLine(customLine, p.tau);
+
   useEffect(() => {
     const id = ++seq.current;
+    const reqParams: Layer1Params = showSandbox ? { ...p, custom_line: customLine } : p;
     const timer = setTimeout(() => {
-      runLayer1(p).then((out) => {
+      runLayer1(reqParams).then((out) => {
         if (id !== seq.current) return;
         setRes(out.data);
         setSource(out.source);
@@ -89,7 +131,7 @@ export default function Layer1Lab() {
       });
     }, 50);
     return () => clearTimeout(timer);
-  }, [p]);
+  }, [p, showSandbox, customLine]);
 
   const set = <K extends keyof Layer1Params>(k: K, v: Layer1Params[K]) => {
     setP((s) => {
@@ -355,6 +397,279 @@ export default function Layer1Lab() {
             </div>
           </div>
         </div>
+      </div>
+
+      {/* Custom Invoice Line Sandbox ("Break the Engine Yourself") */}
+      <div className="mt-6">
+        <button
+          type="button"
+          onClick={() => setShowSandbox((v) => !v)}
+          aria-expanded={showSandbox}
+          className="flex w-full flex-wrap items-center justify-between gap-2 rounded-xl border border-emeraldSig/40 bg-surface px-5 py-3.5 text-left font-mono text-xs font-bold text-fg transition hover:border-emeraldSig sm:text-sm"
+        >
+          <span className="flex items-center gap-2">
+            <FlaskConical size={16} className="text-emeraldSig" aria-hidden />
+            Break the Engine Yourself — Custom Invoice Line Sandbox
+          </span>
+          <span className="flex items-center gap-3">
+            <span className="hidden font-hand -rotate-1 text-xl font-bold leading-none text-[#FF5252] sm:inline">
+              type any fake code, price &amp; weight!
+            </span>
+            <ChevronDown
+              size={16}
+              className={`text-emeraldSig transition-transform duration-200 ${showSandbox ? "rotate-180" : ""}`}
+              aria-hidden
+            />
+          </span>
+        </button>
+
+        <AnimatePresence initial={false}>
+          {showSandbox && (
+            <motion.div
+              initial={{ opacity: 0, height: 0 }}
+              animate={{ opacity: 1, height: "auto" }}
+              exit={{ opacity: 0, height: 0 }}
+              transition={{ duration: 0.25 }}
+              className="overflow-hidden"
+            >
+              <div className="mt-3 space-y-5 rounded-2xl border border-hairline bg-surface p-5">
+                {/* 4 One-Click Test Presets */}
+                <div className="flex flex-wrap items-center gap-2">
+                  <span className="mr-1 font-mono text-[10.5px] font-bold uppercase tracking-wider text-fg2">
+                    Presets:
+                  </span>
+                  {CUSTOM_PRESETS.map((pr) => {
+                    const active =
+                      customLine.raw_description === pr.line.raw_description &&
+                      customLine.unit_price_dollars === pr.line.unit_price_dollars &&
+                      customLine.net_weight_kg === pr.line.net_weight_kg &&
+                      customLine.uom === pr.line.uom;
+                    return (
+                      <button
+                        key={pr.id}
+                        type="button"
+                        onClick={() => setCustomLine(pr.line)}
+                        className={`rounded-full border px-3 py-1.5 text-left font-mono text-[11px] transition ${
+                          active
+                            ? "border-emeraldSig bg-emeraldSig/15 text-[#34D399]"
+                            : "border-hairline bg-elevated text-fg2 hover:border-fg2 hover:text-fg"
+                        }`}
+                      >
+                        <b>{pr.label}</b>{" "}
+                        <span className="hidden opacity-75 md:inline">({pr.sub})</span>
+                      </button>
+                    );
+                  })}
+                </div>
+
+                {/* Editable Inputs */}
+                <div className="grid gap-3 md:grid-cols-[minmax(0,1.6fr)_minmax(0,0.8fr)_minmax(0,0.9fr)_auto]">
+                  <label className="block">
+                    <span className="font-mono text-[11px] font-semibold text-fg2">
+                      Vendor Description / Gibberish Code
+                    </span>
+                    <input
+                      type="text"
+                      value={customLine.raw_description}
+                      onChange={(e) => setCustomLine((s) => ({ ...s, raw_description: e.target.value }))}
+                      placeholder="#WTF-771"
+                      className="mt-1.5 w-full rounded-lg border border-hairline bg-obsidian px-3 py-2 font-mono text-sm text-fg placeholder:text-[#6B7280] focus:border-emeraldSig focus:outline-none"
+                    />
+                  </label>
+                  <label className="block">
+                    <span className="font-mono text-[11px] font-semibold text-fg2">Billed Price ($)</span>
+                    <input
+                      type="number"
+                      min={1}
+                      step={0.1}
+                      value={customLine.unit_price_dollars}
+                      onChange={(e) =>
+                        setCustomLine((s) => ({
+                          ...s,
+                          unit_price_dollars: Math.max(0.01, parseFloat(e.target.value) || 0.01),
+                        }))
+                      }
+                      className="mt-1.5 w-full rounded-lg border border-hairline bg-obsidian px-3 py-2 font-mono text-sm text-fg focus:border-emeraldSig focus:outline-none"
+                    />
+                  </label>
+                  <label className="block">
+                    <span className="flex items-center justify-between font-mono text-[11px] font-semibold text-fg2">
+                      <span>Net Weight (kg)</span>
+                      {customLine.net_weight_kg !== null && (
+                        <button
+                          type="button"
+                          onClick={() => setCustomLine((s) => ({ ...s, net_weight_kg: null }))}
+                          className="text-[10px] text-[#FBBF24] underline hover:text-fg"
+                        >
+                          clear
+                        </button>
+                      )}
+                    </span>
+                    <input
+                      type="number"
+                      min={0.1}
+                      step={0.5}
+                      value={customLine.net_weight_kg ?? ""}
+                      placeholder="Missing (optional)"
+                      onChange={(e) =>
+                        setCustomLine((s) => ({
+                          ...s,
+                          net_weight_kg: e.target.value === "" ? null : Math.max(0.1, parseFloat(e.target.value) || 0.1),
+                        }))
+                      }
+                      className="mt-1.5 w-full rounded-lg border border-hairline bg-obsidian px-3 py-2 font-mono text-sm text-fg placeholder:text-[#6B7280] focus:border-emeraldSig focus:outline-none"
+                    />
+                  </label>
+                  <div>
+                    <span className="block font-mono text-[11px] font-semibold text-fg2">UoM</span>
+                    <div className="mt-1.5 flex rounded-lg border border-hairline bg-obsidian p-1">
+                      {(["CTN", "EA"] as const).map((u) => (
+                        <button
+                          key={u}
+                          type="button"
+                          onClick={() => setCustomLine((s) => ({ ...s, uom: u }))}
+                          className={`rounded-md px-3 py-1 font-mono text-xs font-bold transition ${
+                            customLine.uom === u ? "bg-fg text-obsidian" : "text-fg2 hover:text-fg"
+                          }`}
+                        >
+                          {u}
+                        </button>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+
+                {/* Live Solver Output: 3 Compact Panels */}
+                <div className="grid gap-4 lg:grid-cols-3">
+                  {/* 1. Verdict + α_text */}
+                  <div className={`rounded-xl border p-4 ${STATUS_STYLE[customRes.status].box}`}>
+                    <div className="flex items-center justify-between gap-2 font-mono text-[11px]">
+                      <span className="font-bold text-fg">Solver Decision</span>
+                      <span
+                        className={`rounded-full border px-2 py-0.5 text-[10px] font-bold ${
+                          customRes.text_muted
+                            ? "border-amberSig/50 bg-amberSig/10 text-[#FBBF24]"
+                            : "border-emeraldSig/50 bg-emeraldSig/10 text-[#34D399]"
+                        }`}
+                      >
+                        α_text {customRes.alpha_text.toFixed(2)} · {customRes.text_muted ? "MUTED" : `${customRes.text_weight_pct}%`}
+                      </span>
+                    </div>
+                    <p className={`mt-2.5 text-sm font-extrabold leading-snug ${STATUS_STYLE[customRes.status].text}`}>
+                      {customRes.badge}
+                    </p>
+                    <p className="mt-1.5 font-mono text-[11px] text-fg">
+                      {customRes.escape_wins
+                        ? `Escape cost ${(customRes.escape_cost).toFixed(2)} beat every SKU`
+                        : `k*=${customRes.scale_k} · conf ${customRes.confidence.toFixed(3)} ${customRes.haircut ? "(×0.85 haircut)" : ""}`}
+                    </p>
+                    <p className="mt-2 text-xs leading-relaxed text-fg2">{customRes.rationale}</p>
+                  </div>
+
+                  {/* 2. Live K_pack Packaging Valley Mini-SVG */}
+                  <div className="rounded-xl border border-hairline bg-obsidian p-4">
+                    <div className="flex items-center justify-between font-mono text-[11px]">
+                      <span className="font-bold text-fg">Live K_pack Valley</span>
+                      <span className="text-[#34D399]">
+                        {customRes.scale_k ? `k* = ${customRes.scale_k}` : "open-set"}
+                      </span>
+                    </div>
+                    <svg viewBox="0 0 320 112" className="mt-2.5 w-full" aria-label="Custom line K_pack residuals">
+                      {customRes.k_pack_chart.map((b, i) => {
+                        const n = Math.max(1, customRes.k_pack_chart.length);
+                        const w = 320 / n;
+                        const h = Math.min(1, b.residual / 0.8) * 78;
+                        return (
+                          <g key={b.k}>
+                            <rect
+                              x={i * w + 2}
+                              y={92 - h}
+                              width={Math.max(4, w - 4)}
+                              height={Math.max(2, h)}
+                              rx={2}
+                              fill={b.is_best ? "#10B981" : "#475569"}
+                            />
+                            <text
+                              x={i * w + w / 2}
+                              y={106}
+                              textAnchor="middle"
+                              fontSize={n > 10 ? 8.5 : 10}
+                              fill={b.is_best ? "#34D399" : "#9CA3AF"}
+                              fontFamily="var(--font-mono)"
+                            >
+                              {b.k}
+                            </text>
+                          </g>
+                        );
+                      })}
+                      <line x1={0} x2={320} y1={92 - (0.095 / 0.8) * 78} y2={92 - (0.095 / 0.8) * 78} stroke="#F59E0B" strokeWidth={1.2} strokeDasharray="4 3" />
+                      <line x1={0} x2={320} y1={92} y2={92} stroke="#242833" />
+                    </svg>
+                  </div>
+
+                  {/* 3. Live 6-Bar Hungarian Cost Race (5 Catalog SKUs vs Escape Hatch) */}
+                  <div className="rounded-xl border border-hairline bg-obsidian p-4">
+                    <div className="mb-2 flex items-center justify-between font-mono text-[11px]">
+                      <span className="font-bold text-fg">Hungarian Cost Race</span>
+                      <span className="text-[#60A5FA]">lower wins (τ={p.tau.toFixed(2)})</span>
+                    </div>
+                    <ul className="space-y-1.5 font-mono text-[10.5px]">
+                      {customRes.candidates.map((cand) => {
+                        const pct = Math.min(100, (cand.cost / 1.5) * 100);
+                        return (
+                          <li key={cand.sku_id} className="flex items-center gap-2">
+                            <span
+                              className={`w-16 shrink-0 truncate ${cand.is_winner ? "font-bold text-[#34D399]" : "text-fg2"}`}
+                              title={`${cand.name} (${cand.unit_weight_kg} kg)`}
+                            >
+                              {shortSku(cand.sku_id)}
+                            </span>
+                            <div className="relative h-2.5 flex-1 overflow-hidden rounded bg-elevated">
+                              <div
+                                className={`h-full rounded transition-all duration-200 ${
+                                  cand.is_winner
+                                    ? "bg-emeraldSig"
+                                    : cand.hard_feasible
+                                      ? "bg-steelSig/70"
+                                      : "bg-crimsonSig/70"
+                                }`}
+                                style={{ width: `${Math.max(3, pct)}%` }}
+                              />
+                              <span
+                                aria-hidden
+                                className="absolute inset-y-0 w-px bg-[#60A5FA]"
+                                style={{ left: `${Math.min(99, (customRes.escape_cost / 1.5) * 100)}%` }}
+                              />
+                            </div>
+                            <span className={`w-10 shrink-0 text-right ${cand.is_winner ? "font-bold text-[#34D399]" : "text-fg2"}`}>
+                              {cand.cost.toFixed(2)}
+                              {cand.is_winner ? "✓" : ""}
+                            </span>
+                          </li>
+                        );
+                      })}
+                      <li className="flex items-center gap-2 border-t border-hairline pt-1.5">
+                        <span className={`w-16 shrink-0 truncate ${customRes.escape_wins ? "font-bold text-[#60A5FA]" : "text-[#60A5FA]"}`}>
+                          ESCAPE
+                        </span>
+                        <div className="h-2.5 flex-1 overflow-hidden rounded bg-elevated">
+                          <div
+                            className={`h-full rounded transition-all duration-200 ${customRes.escape_wins ? "bg-[#3B82F6]" : "bg-[#3B82F6]/45"}`}
+                            style={{ width: `${Math.min(100, (customRes.escape_cost / 1.5) * 100)}%` }}
+                          />
+                        </div>
+                        <span className={`w-10 shrink-0 text-right ${customRes.escape_wins ? "font-bold text-[#60A5FA]" : "text-fg2"}`}>
+                          {customRes.escape_cost.toFixed(2)}
+                          {customRes.escape_wins ? "✓" : ""}
+                        </span>
+                      </li>
+                    </ul>
+                  </div>
+                </div>
+              </div>
+            </motion.div>
+          )}
+        </AnimatePresence>
       </div>
 
       {/* Progressive Disclosure: 8×3 Open-Set Escape-Hatch Matrix Drawer */}

@@ -7,6 +7,7 @@ import {
   healthFallback,
   layer2Fallback,
   layer3Fallback,
+  simulateCustomLine,
   simulateLayer1,
 } from "@/lib/fallback";
 
@@ -23,11 +24,53 @@ export interface Health {
   hf_token_configured: boolean;
 }
 
+export interface CustomLineInput {
+  raw_description: string;
+  unit_price_dollars: number;
+  net_weight_kg: number | null;
+  uom: "CTN" | "EA";
+}
+
+export interface CustomCandidateBar {
+  sku_id: string;
+  name: string;
+  unit_weight_kg: number;
+  cost: number;
+  score: number;
+  scale_k: number;
+  hard_feasible: boolean;
+  is_winner: boolean;
+}
+
+export interface CustomLineResult {
+  raw_description: string;
+  unit_price_dollars: number;
+  net_weight_kg: number | null;
+  uom: "CTN" | "EA";
+  alpha_text: number;
+  text_weight_pct: number;
+  text_muted: boolean;
+  action: string;
+  status: "SAFE" | "ALERT" | "REVIEW" | "MATCHED";
+  badge: string;
+  matched_sku_id: string | null;
+  matched_sku_name: string | null;
+  scale_k: number | null;
+  confidence: number;
+  escape_cost: number;
+  escape_wins: boolean;
+  haircut: boolean;
+  k_pack_chart: { k: number; residual: number; is_best: boolean }[];
+  candidates: CustomCandidateBar[];
+  rationale: string;
+}
+
 export interface Layer1Params {
   is_opaque: boolean;
   discount_pct: number;
   tare_noise_kg: number;
   tau: number;
+  custom_line?: CustomLineInput;
 }
 
 export interface Layer1Row {
@@ -71,6 +114,7 @@ export interface Layer1Result {
     penalized: boolean[][];
     evidence: (number | null)[][];
   };
+  custom_result?: CustomLineResult;
 }
 
 export interface FlowNode {
@@ -229,8 +273,13 @@ const post = (body: unknown, headers: Record<string, string> = {}): RequestInit 
 
 export const getHealth = () => request<Health>("/api/health", undefined, healthFallback, 8000);
 
-export const runLayer1 = (p: Layer1Params) =>
-  request<Layer1Result>("/api/layer1/simulate", post(p), () => simulateLayer1(p));
+export const runLayer1 = async (p: Layer1Params): Promise<Tagged<Layer1Result>> => {
+  const out = await request<Layer1Result>("/api/layer1/simulate", post(p), () => simulateLayer1(p));
+  if (p.custom_line && !out.data.custom_result) {
+    out.data = { ...out.data, custom_result: simulateCustomLine(p.custom_line, p.tau) };
+  }
+  return out;
+};
 
 export const runLayer2 = (lock: boolean) =>
   request<Layer2Result>("/api/layer2/flow", post({ lock_paid_ledger: lock }), () => layer2Fallback(lock));

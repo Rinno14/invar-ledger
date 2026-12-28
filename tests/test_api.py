@@ -306,3 +306,40 @@ def test_benchmark_live_run_matches_cached_quality_metrics() -> None:
         "double_bill_violator_attribution_pct",
     ):
         assert live[key] == cached[key]
+
+
+def test_layer1_custom_line_sandbox() -> None:
+    matched = client.post(
+        "/api/layer1/simulate",
+        json={
+            "tau": 0.62,
+            "custom_line": {
+                "raw_description": "#WTF-771",
+                "unit_price_dollars": 931.20,
+                "net_weight_kg": 60.0,
+                "uom": "CTN",
+            },
+        },
+    )
+    assert matched.status_code == 200
+    c_match = matched.json()["custom_result"]
+    assert c_match["matched_sku_id"] == "SKU-VALVE-2SS"
+    assert c_match["scale_k"] == 24
+    assert c_match["text_muted"] is True
+
+    rejected = client.post(
+        "/api/layer1/simulate",
+        json={
+            "tau": 0.62,
+            "custom_line": {
+                "raw_description": "Quantum Flux Pump",
+                "unit_price_dollars": 715.0,
+                "net_weight_kg": 42.0,
+                "uom": "EA",
+            },
+        },
+    )
+    assert rejected.status_code == 200
+    c_rej = rejected.json()["custom_result"]
+    assert c_rej["action"] == "CREATE_NEW_SKU"
+    assert c_rej["escape_wins"] is True

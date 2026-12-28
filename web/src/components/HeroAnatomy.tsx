@@ -41,6 +41,8 @@ function PaperDoc({
   sub,
   children,
   rotate = 0,
+  floatDuration = 5.2,
+  floatDelay = 0,
 }: {
   className?: string;
   style?: React.CSSProperties;
@@ -48,9 +50,13 @@ function PaperDoc({
   sub: string;
   children: ReactNode;
   rotate?: number;
+  floatDuration?: number;
+  floatDelay?: number;
 }) {
   return (
-    <div
+    <motion.div
+      animate={{ y: [0, -2.5, 0] }}
+      transition={{ duration: floatDuration, delay: floatDelay, repeat: Infinity, ease: "easeInOut" }}
       className={`absolute rounded-lg border border-paperBorder bg-white p-4 shadow-paper ${className ?? ""}`}
       style={{ ...style, transform: `rotate(${rotate}deg)` }}
     >
@@ -59,7 +65,7 @@ function PaperDoc({
         <span className="font-mono text-[11px] text-metaInk">{sub}</span>
       </div>
       {children}
-    </div>
+    </motion.div>
   );
 }
 
@@ -190,12 +196,12 @@ export default function HeroAnatomy() {
         </div>
 
         <div>
-          <div className="mx-auto mb-1.5 flex w-full max-w-md justify-end pr-3">
+          <div className="mx-auto mb-1 flex w-full max-w-md justify-end pr-[15%] sm:pr-[16%]">
             {!invar ? (
               <HandSketchNote
                 text="flip to lock all 3 docs!"
                 tone="light"
-                arrow="down-right"
+                arrow="curve-down"
                 tilt="-rotate-3"
                 sizeClass="text-xl sm:text-[22px]"
                 onClick={() => {
@@ -251,33 +257,73 @@ export default function HeroAnatomy() {
           <ScaledStage>
             <svg className="absolute inset-0" width={STAGE_W} height={STAGE_H} viewBox={`0 0 ${STAGE_W} ${STAGE_H}`} aria-hidden>
               {[
-                "M250 140 L504 140",
-                "M125 262 C 125 326, 175 348, 222 370",
-                "M632 288 C 632 342, 598 354, 546 374",
-              ].map((d, i) => (
-                <g key={d}>
-                  <path d={d} fill="none" stroke={lineColor} strokeOpacity={0.22} strokeWidth={5} strokeLinecap="round" />
+                { d: "M250 140 L504 140", dur: "2.4s", r: 4.2, begin: "0s" },
+                { d: "M125 262 C 125 326, 175 348, 222 370", dur: "2.9s", r: 4.0, begin: "0.4s" },
+                { d: "M632 288 C 632 342, 598 354, 546 374", dur: "2.6s", r: 4.0, begin: "0.9s" },
+              ].map((seg) => (
+                <g key={seg.d}>
+                  <path d={seg.d} fill="none" stroke={lineColor} strokeOpacity={0.2} strokeWidth={5.5} strokeLinecap="round" />
                   <path
-                    d={d}
+                    d={seg.d}
                     fill="none"
                     stroke={lineColor}
                     strokeWidth={2.4}
                     strokeLinecap="round"
-                    className={invar ? "" : "flow-dash"}
-                    strokeDasharray={invar ? undefined : "6 8"}
+                    className="flow-dash"
+                    strokeDasharray="6 8"
                     style={{ transition: "stroke 0.3s" }}
                   />
-                  {!invar && i === 0 && (
-                    <text x={368} y={132} fontSize={19} fill="#B91C1C" fontWeight={800}>
-                      ✕
-                    </text>
-                  )}
+                  {/* Continuous kinetic telemetry packet */}
+                  <circle r={seg.r} fill={invar ? "#10B981" : "#EF4444"}>
+                    <animateMotion dur={seg.dur} begin={seg.begin} repeatCount="indefinite" path={seg.d} />
+                  </circle>
+                  <circle r={seg.r + 3.2} fill={invar ? "#6EE7B7" : "#FCA5A5"} fillOpacity={0.35}>
+                    <animateMotion dur={seg.dur} begin={seg.begin} repeatCount="indefinite" path={seg.d} />
+                  </circle>
                 </g>
               ))}
+
+              {/* Center Top Intersection Node: pulsing Breach X vs Locked Shield */}
+              <g transform="translate(377 140)">
+                <motion.circle
+                  r={18}
+                  fill="none"
+                  stroke={invar ? "#0F766E" : "#B91C1C"}
+                  strokeWidth={2}
+                  animate={{ r: [13, 21, 13], opacity: [0.65, 0, 0.65] }}
+                  transition={{ duration: 2.1, repeat: Infinity, ease: "easeOut" }}
+                />
+                <circle r={13} fill={invar ? "#ECFDF5" : "#FEF2F2"} stroke={invar ? "#0F766E" : "#B91C1C"} strokeWidth={2} />
+                {invar ? (
+                  <path
+                    d="M -4.5 0.5 L -1.5 3.5 L 5 -3.5"
+                    fill="none"
+                    stroke="#0F766E"
+                    strokeWidth={2.4}
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                  />
+                ) : (
+                  <path
+                    d="M -4 -4 L 4 4 M 4 -4 L -4 4"
+                    fill="none"
+                    stroke="#B91C1C"
+                    strokeWidth={2.4}
+                    strokeLinecap="round"
+                  />
+                )}
+              </g>
             </svg>
 
             {/* Purchase Order */}
-            <PaperDoc style={{ left: 0, top: 18, width: 250, height: 242 }} title="PURCHASE ORDER" sub="#PO-99" rotate={-1.1}>
+            <PaperDoc
+              style={{ left: 0, top: 18, width: 250, height: 242 }}
+              title="PURCHASE ORDER"
+              sub="#PO-99"
+              rotate={-1.1}
+              floatDuration={4.8}
+              floatDelay={0}
+            >
               <p className="font-mono text-[11px] text-metaInk">Vendor APEX · Plant TX-01</p>
               <p className="mt-3 text-[15px] font-bold leading-snug text-ink">1,200 × 2-inch SS Flow Valve</p>
               <p className="mt-1 font-mono text-[13px] text-slateInk">@ $40.00 / ea</p>
@@ -288,8 +334,15 @@ export default function HeroAnatomy() {
               </div>
             </PaperDoc>
 
-            {/* Truck Bill of Lading — stamp collision completely resolved */}
-            <PaperDoc style={{ left: 504, top: 18, width: 256, height: 270 }} title="TRUCK BILL OF LADING" sub="TRK-1" rotate={1.2}>
+            {/* Truck Bill of Lading — stamp collision resolved + live optical scan beam */}
+            <PaperDoc
+              style={{ left: 504, top: 18, width: 256, height: 270 }}
+              title="TRUCK BILL OF LADING"
+              sub="TRK-1"
+              rotate={1.2}
+              floatDuration={5.4}
+              floatDelay={0.5}
+            >
               <div className="flex items-center justify-between gap-2">
                 <p className="font-mono text-[11px] text-metaInk">480 good · 24 damaged</p>
                 <span
@@ -299,13 +352,37 @@ export default function HeroAnatomy() {
                   DAMAGED · RCVD
                 </span>
               </div>
-              <p className="mt-3 font-mono text-[10px] uppercase tracking-wider text-metaInk">Driver remark (real crop)</p>
-              {/* eslint-disable-next-line @next/next/no-img-element */}
-              <img
-                src="/assets/crops/fraud_35_00.png"
-                alt='Handwritten remark reading "35 damaged"'
-                className="mt-1.5 w-full rounded border border-paperBorder"
-              />
+              <div className="mt-3 flex items-center justify-between gap-1.5">
+                <p className="font-mono text-[10px] uppercase tracking-wider text-metaInk">Driver remark (real crop)</p>
+                <span
+                  className={`rounded-full px-1.5 py-0.5 font-mono text-[9px] font-bold ${
+                    invar
+                      ? "border border-verified/40 bg-[#ECFDF5] text-[#065F46]"
+                      : "border border-failure/40 bg-[#FEF2F2] text-[#991B1B]"
+                  }`}
+                >
+                  {invar ? "BLIND → 35 ✓" : "PRIMED → 38 ✕"}
+                </span>
+              </div>
+              <div className="relative mt-1.5 overflow-hidden rounded border border-paperBorder">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/assets/crops/fraud_35_00.png"
+                  alt='Handwritten remark reading "35 damaged"'
+                  className="block w-full"
+                />
+                {/* Animated optical inspection scan-line */}
+                <motion.div
+                  aria-hidden
+                  animate={{ y: ["-10%", "105%", "-10%"] }}
+                  transition={{ duration: 2.9, repeat: Infinity, ease: "easeInOut" }}
+                  className={`pointer-events-none absolute inset-x-0 top-0 h-[2px] ${
+                    invar
+                      ? "bg-emeraldSig shadow-[0_0_10px_2px_rgba(16,185,129,0.75)]"
+                      : "bg-failure shadow-[0_0_10px_2px_rgba(239,68,68,0.7)]"
+                  }`}
+                />
+              </div>
               <div className="mt-1.5 flex items-baseline justify-between gap-2">
                 <span className="font-hand -rotate-2 text-[15px] font-bold leading-none text-[#C81E1E]">
                   vendor billed 38?!
@@ -315,25 +392,64 @@ export default function HeroAnatomy() {
             </PaperDoc>
 
             {/* Supplier Invoices */}
-            <PaperDoc style={{ left: 215, top: 326, width: 330, height: 258 }} title="SUPPLIER INVOICES" sub="APEX" rotate={-0.5}>
-              <ul className="space-y-2 font-mono text-[12px]">
-                <li className="flex justify-between gap-3 rounded border border-paperBorder bg-paper px-2.5 py-1.5">
+            <PaperDoc
+              style={{ left: 215, top: 326, width: 330, height: 258 }}
+              title="SUPPLIER INVOICES"
+              sub="APEX"
+              rotate={-0.5}
+              floatDuration={5.9}
+              floatDelay={1.0}
+            >
+              <ul className="space-y-2 font-mono text-[11.5px]">
+                <li
+                  className={`flex items-center justify-between gap-2 rounded border px-2.5 py-1.5 transition-colors ${
+                    invar
+                      ? "border-[#6EE7B7] bg-[#ECFDF5]"
+                      : "border-[#FCA5A5] bg-[#FEF2F2]"
+                  }`}
+                >
                   <span className="text-ink">
-                    <b>INV-A</b> “Part #XJ-900” <span className="text-metaInk">50 ctn @ $465.60</span>
+                    <b>INV-A</b> “#XJ-900” <span className="text-metaInk">50 ctn @ $465.60</span>
                   </span>
-                  <span className="shrink-0 font-bold text-verified">PAID</span>
+                  {invar ? (
+                    <span className="shrink-0 font-bold text-[#065F46]">🔒 FROZEN</span>
+                  ) : (
+                    <motion.span
+                      animate={{ opacity: [1, 0.45, 1] }}
+                      transition={{ duration: 1.4, repeat: Infinity }}
+                      className="shrink-0 font-bold text-[#991B1B]"
+                    >
+                      REWRITTEN!
+                    </motion.span>
+                  )}
                 </li>
-                <li className="flex justify-between gap-3 rounded border border-paperBorder bg-paper px-2.5 py-1.5">
+                <li className="flex items-center justify-between gap-2 rounded border border-paperBorder bg-paper px-2.5 py-1.5">
                   <span className="text-ink">
                     <b>INV-B</b> “#XJ-999” <span className="text-metaInk">sneaky new part</span>
                   </span>
-                  <span className="shrink-0 font-bold text-review">OPEN</span>
-                </li>
-                <li className="flex justify-between gap-3 rounded border border-failure bg-[#FEF2F2] px-2.5 py-1.5">
-                  <span className="text-[#7F1D1D]">
-                    <b>INV-C</b> “Part #XJ-900” <span>10 ctn (duplicate)</span>
+                  <span className={`shrink-0 font-bold ${invar ? "text-verified" : "text-review"}`}>
+                    {invar ? "NEW_SKU ✓" : "OPEN"}
                   </span>
-                  <span className="shrink-0 font-bold text-[#991B1B]">DUPE</span>
+                </li>
+                <li
+                  className={`flex items-center justify-between gap-2 rounded border px-2.5 py-1.5 transition-colors ${
+                    invar ? "border-verified bg-[#ECFDF5]" : "border-failure bg-[#FEF2F2]"
+                  }`}
+                >
+                  <span className={invar ? "text-[#064E3B]" : "text-[#7F1D1D]"}>
+                    <b>INV-C</b> “#XJ-900” <span>10 ctn (duplicate)</span>
+                  </span>
+                  {invar ? (
+                    <span className="shrink-0 font-bold text-[#065F46]">BLOCKED</span>
+                  ) : (
+                    <motion.span
+                      animate={{ opacity: [1, 0.45, 1] }}
+                      transition={{ duration: 1.2, repeat: Infinity }}
+                      className="shrink-0 font-bold text-[#991B1B]"
+                    >
+                      DUPE
+                    </motion.span>
+                  )}
                 </li>
               </ul>
               <p className="mt-3 font-mono text-[11px] text-metaInk">No pack size printed. No SKU. Just a code.</p>

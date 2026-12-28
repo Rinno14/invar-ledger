@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 
+import ArchivalMarginRuler from "@/components/ArchivalMarginRuler";
 import BellCurvePinch from "@/components/BellCurvePinch";
 import BenchmarkSuite from "@/components/BenchmarkSuite";
 import EngineRoom, { type EngineTab } from "@/components/EngineRoom";
@@ -23,6 +24,7 @@ export default function Page() {
   return (
     <main className="bg-paper text-ink">
       <Navbar />
+      <ArchivalMarginRuler />
       <HeroAnatomy />
       <BellCurvePinch />
       <EngineRoom activeTab={engineTab} onTabChange={setEngineTab} />

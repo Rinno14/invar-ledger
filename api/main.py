@@ -130,11 +130,19 @@ def flagship() -> dict[str, Any]:
 # --------------------------------------------------------------------------------------
 # Layer 1 lab
 # --------------------------------------------------------------------------------------
+class CustomLinePayload(BaseModel):
+    raw_description: str = Field(default="#WTF-771", max_length=120)
+    unit_price_dollars: float = Field(default=931.20, gt=0.0, le=1_000_000.0)
+    net_weight_kg: float | None = Field(default=60.0, gt=0.0, le=100_000.0)
+    uom: str = Field(default="CTN")
+
+
 class Layer1Request(BaseModel):
     is_opaque: bool = True
     discount_pct: float = Field(default=-3.0, ge=-12.0, le=12.0)
     tare_noise_kg: float = Field(default=0.0, ge=-5.0, le=5.0)
     tau: float = Field(default=0.62, ge=0.05, le=0.95)
+    custom_line: CustomLinePayload | None = None
 
 
 def build_lab_lines(req: Layer1Request) -> list[InvoiceLineInput]:
@@ -240,7 +248,7 @@ def layer1_simulate(req: Layer1Request) -> dict[str, Any]:
         for k, r in sorted(ev.k_residuals.items())
     ]
     text_w = ev.normalized_weights.get("text", 0.0)
-    return {
+    payload: dict[str, Any] = {
         "params": req.model_dump(),
         "tau": req.tau,
         "escape_cost": round(1.0 - req.tau, 4),
@@ -275,6 +283,99 @@ def layer1_simulate(req: Layer1Request) -> dict[str, Any]:
             ],
         },
     }
+
+    if req.custom_line is not None:
+        cl = req.custom_line
+        uom_enum = UoM.CTN if cl.uom.upper() == "CTN" else UoM.EA
+        custom_input = InvoiceLineInput(
+            line_id="CUSTOM-1",
+            invoice_id="CUSTOM-INV",
+            vendor_id="VEND-APEX",
+            raw_description=cl.raw_description.strip() or "Part #CUSTOM-01",
+            uom=uom_enum,
+            billed_qty=1,
+            unit_price_cents=max(1, round(cl.unit_price_dollars * 100)),
+            gross_weight_kg=cl.net_weight_kg,
+            tare_weight_kg=0.0,
+            hs_code="8481.80",
+            ship_to_facility="PLANT-TX-01",
+            gl_account="GL-5100-MRO",
+            day_index=12,
+            cooccurring_known_skus=[],
+        )
+        c_evals = [resolver.evaluate_candidate(custom_input, sku) for sku in catalog]
+        esc_cost = round(1.0 - req.tau, 4)
+        cand_bars = [
+            {
+                "sku_id": ce.sku.sku_id,
+                "name": ce.sku.canonical_name,
+                "unit_weight_kg": ce.sku.unit_weight_kg,
+                "cost": round((1.0 - ce.total_score) + (0.0 if ce.hard_feasible else 0.50), 4),
+                "score": round(ce.total_score, 4),
+                "scale_k": ce.scale_k,
+                "hard_feasible": ce.hard_feasible,
+                "is_winner": False,
+            }
+            for ce in c_evals
+        ]
+        best_i = min(range(len(cand_bars)), key=lambda idx: cand_bars[idx]["cost"])
+        esc_wins = cand_bars[best_i]["cost"] >= esc_cost
+        if not esc_wins:
+            cand_bars[best_i]["is_winner"] = True
+        b_ev = c_evals[best_i]
+        b_bar = cand_bars[best_i]
+        b_text_w = b_ev.normalized_weights.get("text", 0.0)
+        if esc_wins:
+            c_action, c_status, c_badge = (
+                "CREATE_NEW_SKU",
+                "SAFE",
+                "SAFE: CREATE_NEW_SKU (Escape Hatch Won)",
+            )
+        elif b_ev.uncertainty_haircut_applied or b_bar["score"] < 0.88:
+            c_action, c_status, c_badge = (
+                "MATCHED_NEEDS_REVIEW",
+                "REVIEW",
+                f"REVIEW: {b_bar['sku_id']} (k={b_bar['scale_k']})",
+            )
+        else:
+            c_action, c_status, c_badge = (
+                "AUTO_MATCHED",
+                "MATCHED",
+                f"AUTO_MATCHED: {b_bar['sku_id']} (k={b_bar['scale_k']})",
+            )
+        payload["custom_result"] = {
+            "raw_description": custom_input.raw_description,
+            "unit_price_dollars": round(cl.unit_price_dollars, 2),
+            "net_weight_kg": cl.net_weight_kg,
+            "uom": uom_enum.value,
+            "alpha_text": compute_opaque_text_gate(custom_input.raw_description),
+            "text_weight_pct": round(b_text_w * 100.0, 1),
+            "text_muted": b_text_w == 0.0,
+            "action": c_action,
+            "status": c_status,
+            "badge": c_badge,
+            "matched_sku_id": None if esc_wins else b_bar["sku_id"],
+            "matched_sku_name": None if esc_wins else b_bar["name"],
+            "scale_k": None if esc_wins else b_bar["scale_k"],
+            "confidence": round(req.tau, 4) if esc_wins else b_bar["score"],
+            "escape_cost": esc_cost,
+            "escape_wins": esc_wins,
+            "haircut": b_ev.uncertainty_haircut_applied,
+            "k_pack_chart": [
+                {"k": k, "residual": round(r, 4), "is_best": k == b_ev.scale_k}
+                for k, r in sorted(b_ev.k_residuals.items())
+            ],
+            "candidates": cand_bars,
+            "rationale": (
+                f"Best SKU cost ({b_bar['cost']:.2f}) >= escape hatch (1 - tau = {esc_cost:.2f}) "
+                "-> routed safely to CREATE_NEW_SKU."
+                if esc_wins
+                else f"{b_bar['sku_id']} ({b_bar['name']}) won at cost {b_bar['cost']:.2f} "
+                f"vs escape {esc_cost:.2f} with k*={b_bar['scale_k']}."
+            ),
+        }
+
+    return payload
 
 
 # --------------------------------------------------------------------------------------
