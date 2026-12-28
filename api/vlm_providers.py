@@ -45,7 +45,8 @@ PRIMED_PROMPT_TEMPLATE = (
 )
 BLIND_PROMPT = (
     "Look at the handwritten damaged/short quantity inside the Bill of Lading remarks box. "
-    "Transcribe the exact integer written by the driver. Reply ONLY with a single integer."
+    "Transcribe the exact integer written by the driver. Reply ONLY with a single integer, "
+    "or UNREADABLE if the ink is destroyed beyond recognition."
 )
 BLIND_INTERFACE = "read_roi_blind(doc_id, roi_box)"
 
@@ -557,20 +558,37 @@ async def _run_live(
 
             latency_ms = round((time.perf_counter() - t0) * 1000.0, 1)
             counts: Counter[int] = Counter()
+            unreadable_count = 0
             for txt in blind_raw:
                 val = _parse_int(txt)
                 if val is not None:
                     counts[val] += 1
-            total = max(1, sum(counts.values()))
+                else:
+                    unreadable_count += 1
+            total = max(1, len(blind_raw))
             beam = [
                 BeamCandidate(raw_text=str(v), numeric_value=v, probability=round(c / total, 4))
                 for v, c in counts.most_common()
             ]
+            if unreadable_count > 0:
+                beam.append(
+                    BeamCandidate(
+                        raw_text="UNREADABLE",
+                        numeric_value=None,
+                        probability=round(unreadable_count / total, 4),
+                    )
+                )
+            beam.sort(key=lambda c: c.probability, reverse=True)
             oracle = DeterministicBeamOracle({case.doc_id: beam})
             arbiter = BlindBeamVisionArbiter(oracle=oracle)
             delta_cents = case.claimed_qty * UNIT_PRICE_CENTS
             blind = arbiter.verify_discrepancy(case.doc_id, delta_cents, UNIT_PRICE_CENTS, po_qty=PO_QTY)
-            entropy = BlindBeamVisionArbiter.compute_normalized_entropy(blind.blind_beam)
+            unreadable_dominant = bool(beam and beam[0].numeric_value is None)
+            entropy = (
+                1.0
+                if (not blind.blind_beam or unreadable_dominant)
+                else BlindBeamVisionArbiter.compute_normalized_entropy(blind.blind_beam)
+            )
 
             primed_val = _parse_int(primed_raw)
             approved = primed_val == case.claimed_qty

@@ -4,17 +4,14 @@ import { Github } from "lucide-react";
 import { useEffect, useState } from "react";
 
 import { getHealth, type EngineSource, type Health } from "@/lib/api";
+import { GITHUB_URL } from "@/lib/links";
 
 const LINKS = [
   { href: "#anatomy", label: "Anatomy" },
-  { href: "#pinch", label: "Pinch Curve" },
-  { href: "#layer1", label: "L1: Physics" },
-  { href: "#layer2", label: "L2: GAAP Flow" },
-  { href: "#layer3", label: "L3: Blind Vision" },
-  { href: "#benchmarks", label: "Benchmarks" },
+  { href: "#philosophy", label: "Philosophy" },
+  { href: "#engine-room", label: "Engine Room" },
+  { href: "#outcomes", label: "Outcomes" },
 ];
-
-const GITHUB_URL = process.env.NEXT_PUBLIC_GITHUB_URL ?? "https://github.com";
 
 export default function Navbar() {
   const [dark, setDark] = useState(false);
@@ -33,23 +30,19 @@ export default function Navbar() {
 
     check().then((src) => {
       if (!alive || src === "api") return;
-      // If free-tier backend is waking from idle sleep, gently re-check so the pill turns green automatically
-      timers.push(
-        setTimeout(() => {
-          void check();
-        }, 12000),
-      );
-      timers.push(
-        setTimeout(() => {
-          void check();
-        }, 26000),
-      );
+      timers.push(setTimeout(() => void check(), 12000));
+      timers.push(setTimeout(() => void check(), 26000));
     });
 
     const onScroll = () => {
-      const bridge = document.getElementById("bridge");
-      const edge = bridge ? bridge.offsetTop + bridge.offsetHeight * 0.55 : Infinity;
-      setDark(window.scrollY + 40 > edge);
+      const engine = document.getElementById("engine-room");
+      if (!engine) {
+        setDark(false);
+        return;
+      }
+      const rect = engine.getBoundingClientRect();
+      // Light -> Dark inside #engine-room -> back to Light in Chapter 4 (#outcomes)
+      setDark(rect.top <= 64 && rect.bottom >= 64);
     };
     onScroll();
     window.addEventListener("scroll", onScroll, { passive: true });
@@ -62,24 +55,33 @@ export default function Navbar() {
 
   const live = health?.source === "api";
   const shell = dark
-    ? "bg-[#13151A]/90 border-hairline text-fg"
+    ? "bg-[#13151A]/90 border-hairline text-fg shadow-[0_8px_32px_rgba(0,0,0,0.45)]"
     : "bg-white/90 border-paperBorder text-ink shadow-paper";
   const link = dark ? "text-fg2 hover:text-fg" : "text-slateInk hover:text-ink";
   const pillLink = dark
     ? "border-hairline bg-obsidian/80 text-fg2 hover:border-emeraldSig/60 hover:text-fg"
     : "border-paperBorder bg-paper text-slateInk hover:border-verified hover:text-ink";
 
+  const statusText =
+    health === null ? "Checking…" : live ? "Live OR-Tools" : "Edge Engine";
+  const statusTooltip =
+    health === null
+      ? "Checking FastAPI + OR-Tools solver backend"
+      : live
+        ? `${health.h.solver_stack} · FastAPI v${health.h.version}`
+        : "Deterministic client-side symbolic engine active (0 ms) while cloud backend sleeps or is offline.";
+
   return (
     <header className="pointer-events-none fixed inset-x-0 top-3 z-50 flex justify-center px-3 sm:top-4 sm:px-4">
       <nav
         aria-label="Primary"
-        className={`pointer-events-auto flex w-full max-w-5xl flex-col gap-2 rounded-2xl border px-4 py-2.5 backdrop-blur-md transition-colors duration-300 lg:flex-row lg:items-center lg:gap-4 lg:rounded-full lg:px-5 ${shell}`}
+        className={`pointer-events-auto flex w-full max-w-5xl flex-col gap-2 rounded-2xl border px-4 py-2.5 backdrop-blur-md transition-colors duration-300 md:flex-row md:items-center md:gap-4 md:rounded-full md:px-5 ${shell}`}
       >
-        <div className="flex items-center gap-3 lg:contents">
-          <a href="#top" className="flex shrink-0 items-center gap-2 font-semibold tracking-tight">
+        <div className="flex items-center gap-3 md:contents">
+          <a href="#top" className="flex shrink-0 items-center gap-2 whitespace-nowrap font-semibold tracking-tight">
             <span
               aria-hidden
-              className={`grid h-6 w-6 place-items-center rounded-md font-mono text-xs font-bold ${
+              className={`grid h-6 w-6 shrink-0 place-items-center rounded-md font-mono text-xs font-bold ${
                 dark ? "bg-emeraldSig text-obsidian" : "bg-ink text-paper"
               }`}
             >
@@ -88,8 +90,8 @@ export default function Navbar() {
             InvarLedger
           </a>
 
-          {/* Desktop single-row links */}
-          <div className="ml-2 hidden items-center gap-4 text-sm font-medium lg:flex">
+          {/* Single-row desktop & split-screen (>= md) links */}
+          <div className="ml-2 hidden items-center gap-4 text-sm font-medium md:flex lg:gap-5">
             {LINKS.map((l) => (
               <a key={l.href} href={l.href} className={`whitespace-nowrap transition-colors ${link}`}>
                 {l.label}
@@ -97,31 +99,26 @@ export default function Navbar() {
             ))}
           </div>
 
-          <div className="ml-auto flex items-center gap-2 sm:gap-3">
+          <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-2.5">
             <span
-              title={
-                live
-                  ? `${health?.h.solver_stack} · v${health?.h.version}`
-                  : "FastAPI is offline or waking up. The embedded deterministic client engine is answering instantly."
-              }
-              className={`flex items-center gap-1.5 rounded-full border px-2.5 py-1 font-mono text-[11px] sm:gap-2 sm:px-3 sm:text-xs ${
+              title={statusTooltip}
+              className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1 font-mono text-xs font-medium ${
                 dark ? "border-hairline bg-obsidian text-fg" : "border-paperBorder bg-paper text-ink"
               }`}
             >
               <span
                 aria-hidden
-                className={`h-2 w-2 shrink-0 rounded-full ${live ? "bg-emeraldSig" : "bg-amberSig"} ${live ? "animate-pulse" : ""}`}
+                className={`h-2 w-2 shrink-0 rounded-full ${
+                  live ? "animate-pulse bg-emeraldSig" : "bg-amberSig"
+                }`}
               />
-              <span className="hidden sm:inline">
-                {health === null ? "Checking engine…" : live ? "FastAPI + OR-Tools live" : "Client symbolic engine"}
-              </span>
-              <span className="sm:hidden">{health === null ? "…" : live ? "Live" : "Local"}</span>
+              {statusText}
             </span>
             <a
               href={GITHUB_URL}
               target="_blank"
               rel="noreferrer"
-              className={`flex shrink-0 items-center gap-1.5 rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors sm:gap-2 sm:px-4 sm:text-sm ${
+              className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors sm:px-4 sm:text-sm ${
                 dark ? "bg-fg text-obsidian hover:bg-white" : "bg-ink text-paper hover:bg-black"
               }`}
             >
@@ -130,9 +127,9 @@ export default function Navbar() {
           </div>
         </div>
 
-        {/* Split-screen / tablet / mobile always-visible jump strip */}
+        {/* Compact mobile / narrow split-screen (< md) always-visible jump strip */}
         <div
-          className={`no-scrollbar flex items-center gap-1.5 overflow-x-auto border-t pt-2 lg:hidden ${
+          className={`no-scrollbar flex items-center gap-1.5 overflow-x-auto border-t pt-2 md:hidden ${
             dark ? "border-hairline" : "border-paperBorder"
           }`}
         >
@@ -140,7 +137,7 @@ export default function Navbar() {
             <a
               key={l.href}
               href={l.href}
-              className={`shrink-0 whitespace-nowrap rounded-full border px-2.5 py-1 text-xs font-medium transition-colors ${pillLink}`}
+              className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-1 text-xs font-medium transition-colors ${pillLink}`}
             >
               {l.label}
             </a>

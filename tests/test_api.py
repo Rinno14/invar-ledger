@@ -236,6 +236,27 @@ def test_layer3_gemini_thinking_parts_and_discovery(monkeypatch: pytest.MonkeyPa
     assert body["final_verdict"] == "CONFIRMED_DISCREPANCY_FRAUD"
 
 
+def test_layer3_case_c_mixed_unreadable_escalates(monkeypatch: pytest.MonkeyPatch) -> None:
+    import api.vlm_providers as vp
+
+    monkeypatch.delenv("GROQ_API_KEY", raising=False)
+    monkeypatch.setenv("GEMINI_API_KEY", "AIza_test_free_key")
+    blind_answers = iter(["UNREADABLE", "UNREADABLE", "38"])
+
+    async def fake_call(_client, _provider, _model, _token, _img, prompt, _temp):
+        if "claims 38" in prompt:
+            return "38"
+        return next(blind_answers)
+
+    monkeypatch.setattr(vp, "_call_provider", fake_call)
+    r = client.post("/api/layer3/verify-live", json={"mode": "hf_open", "case_id": "case_c"})
+    assert r.status_code == 200
+    body = r.json()
+    assert body["live_status"] == "ok"
+    assert body["final_verdict"] == "HUMAN_ESCALATION"
+    assert body["blind"]["normalized_entropy"] == 1.0
+
+
 def test_layer3_hf_discovery_picks_live_vision_model(monkeypatch: pytest.MonkeyPatch) -> None:
     import api.vlm_providers as vp
 

@@ -1,17 +1,14 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import { Lock, ShieldAlert } from "lucide-react";
+import { ChevronDown, Lock, ShieldAlert } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-
-import { FLAGSHIP_LATENCY_MS } from "@/lib/fallback";
 
 type Stack = "standard" | "invar";
 
 const STAGE_W = 760;
-const STAGE_H = 610;
+const STAGE_H = 600;
 
-/** Scales a fixed-size canvas to the available width so absolute layouts stay pixel-perfect. */
 function ScaledStage({ children }: { children: ReactNode }) {
   const wrap = useRef<HTMLDivElement>(null);
   const [scale, setScale] = useState(1);
@@ -25,7 +22,10 @@ function ScaledStage({ children }: { children: ReactNode }) {
   }, []);
   return (
     <div ref={wrap} className="w-full" style={{ height: STAGE_H * scale }}>
-      <div style={{ width: STAGE_W, height: STAGE_H, transform: `scale(${scale})`, transformOrigin: "top left" }} className="relative">
+      <div
+        style={{ width: STAGE_W, height: STAGE_H, transform: `scale(${scale})`, transformOrigin: "top left" }}
+        className="relative"
+      >
         {children}
       </div>
     </div>
@@ -49,10 +49,10 @@ function PaperDoc({
 }) {
   return (
     <div
-      className={`absolute rounded-md border border-paperBorder bg-white p-4 shadow-paper ${className ?? ""}`}
+      className={`absolute rounded-lg border border-paperBorder bg-white p-4 shadow-paper ${className ?? ""}`}
       style={{ ...style, transform: `rotate(${rotate}deg)` }}
     >
-      <div className="mb-3 flex items-baseline justify-between border-b border-dashed border-paperBorder pb-2">
+      <div className="mb-2.5 flex items-baseline justify-between border-b border-dashed border-paperBorder pb-2">
         <span className="font-mono text-[11px] font-bold tracking-[0.14em] text-ink">{title}</span>
         <span className="font-mono text-[11px] text-metaInk">{sub}</span>
       </div>
@@ -61,53 +61,103 @@ function PaperDoc({
   );
 }
 
-function Callout({
+function CalloutPill({
+  id,
   tone,
   x,
   y,
   w,
   icon,
   title,
-  body,
+  shortLine,
+  detail,
+  expanded,
+  onToggle,
 }: {
+  id: string;
   tone: "fail" | "ok";
   x: number;
   y: number;
   w: number;
   icon: ReactNode;
   title: string;
-  body: ReactNode;
+  shortLine: string;
+  detail: string;
+  expanded: boolean;
+  onToggle: (id: string | null) => void;
 }) {
   const fail = tone === "fail";
   return (
     <motion.div
-      initial={{ opacity: 0, scale: 0.82, y: 8 }}
+      initial={{ opacity: 0, scale: 0.88, y: 6 }}
       animate={{ opacity: 1, scale: 1, y: 0 }}
-      exit={{ opacity: 0, scale: 0.9 }}
-      transition={{ type: "spring", stiffness: 420, damping: 24 }}
-      className={`absolute rounded-lg border-2 p-3 shadow-paper ${
-        fail ? "border-failure bg-[#FEF2F2] text-[#7F1D1D]" : "border-verified bg-[#ECFDF5] text-[#064E3B]"
+      exit={{ opacity: 0, scale: 0.92 }}
+      transition={{ type: "spring", stiffness: 420, damping: 26 }}
+      onMouseEnter={() => onToggle(id)}
+      onMouseLeave={() => onToggle(null)}
+      className={`absolute rounded-xl border-2 shadow-paper transition-shadow ${
+        expanded ? "z-30 shadow-xl" : "z-20"
+      } ${
+        fail
+          ? "border-failure bg-[#FEF2F2] text-[#7F1D1D]"
+          : "border-verified bg-[#ECFDF5] text-[#064E3B]"
       }`}
       style={{ left: x, top: y, width: w }}
     >
-      <div className={`mb-1 flex items-center gap-1.5 text-[13px] font-extrabold ${fail ? "text-[#991B1B]" : "text-[#065F46]"}`}>
-        {icon}
-        {title}
-      </div>
-      <div className="text-[12px] leading-snug">{body}</div>
+      <button
+        type="button"
+        onClick={() => onToggle(expanded ? null : id)}
+        aria-expanded={expanded}
+        className="w-full p-3 text-left"
+      >
+        <div className="flex items-center justify-between gap-1.5">
+          <span
+            className={`flex items-center gap-1.5 text-[12.5px] font-extrabold ${
+              fail ? "text-[#991B1B]" : "text-[#065F46]"
+            }`}
+          >
+            {icon}
+            {title}
+          </span>
+          <ChevronDown
+            size={13}
+            className={`shrink-0 transition-transform ${expanded ? "rotate-180" : ""} ${
+              fail ? "text-[#991B1B]" : "text-[#065F46]"
+            }`}
+            aria-hidden
+          />
+        </div>
+        <p className="mt-1 text-[12px] font-semibold leading-snug">{shortLine}</p>
+        <AnimatePresence initial={false}>
+          {expanded && (
+            <motion.p
+              initial={{ opacity: 0, height: 0, marginTop: 0 }}
+              animate={{ opacity: 1, height: "auto", marginTop: 8 }}
+              exit={{ opacity: 0, height: 0, marginTop: 0 }}
+              transition={{ duration: 0.2 }}
+              className={`overflow-hidden border-t pt-2 text-[11.5px] leading-relaxed ${
+                fail ? "border-[#FCA5A5] text-[#7F1D1D]" : "border-[#6EE7B7] text-[#064E3B]"
+              }`}
+            >
+              {detail}
+            </motion.p>
+          )}
+        </AnimatePresence>
+      </button>
     </motion.div>
   );
 }
 
 export default function HeroAnatomy() {
   const [stack, setStack] = useState<Stack>("standard");
+  const [openCallout, setOpenCallout] = useState<string | null>(null);
   const invar = stack === "invar";
   const lineColor = invar ? "#0F766E" : "#B91C1C";
 
   return (
-    <section id="anatomy" className="relative overflow-hidden bg-paper px-6 pb-24 pt-32">
+    <section id="anatomy" className="relative scroll-mt-28 overflow-hidden bg-paper px-6 pb-20 pt-32">
       <div id="top" className="absolute top-0" />
-      <div className="mx-auto grid max-w-6xl items-center gap-14 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
+      <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
         <div>
           <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-paperBorder bg-white px-3 py-1 font-mono text-xs font-medium text-verified">
             <span className="h-1.5 w-1.5 rounded-full bg-verified" /> 3-way reconciliation · open source
@@ -117,14 +167,14 @@ export default function HeroAnatomy() {
           </h1>
           <p className="mt-6 max-w-xl text-lg leading-relaxed text-slateInk">
             Every shipment must agree across a <strong className="text-ink">Purchase Order</strong>, a{" "}
-            <strong className="text-ink">Truck Receipt</strong> and a <strong className="text-ink">Supplier Invoice</strong>
-            , yet RAG and vision models quietly guess when the paperwork is messy, silently corrupting your ledger.
+            <strong className="text-ink">Truck Receipt</strong>, and a <strong className="text-ink">Supplier Invoice</strong>
+            —yet RAG and vision models guess when paperwork gets messy, silently corrupting your ledger.
           </p>
-          <dl className="mt-9 grid max-w-md grid-cols-3 gap-4 border-t border-paperBorder pt-6">
+          <dl className="mt-8 grid max-w-md grid-cols-3 gap-4 border-t border-paperBorder pt-6">
             {[
               ["100%", "auto-approve precision"],
               ["0", "paid-ledger rewrites"],
-              [`${FLAGSHIP_LATENCY_MS.toFixed(1)} ms`, "symbolic CPU time"],
+              ["4.6 ms", "p95 solver CPU"],
             ].map(([v, l]) => (
               <div key={l}>
                 <dt className="font-mono text-2xl font-bold text-ink">{v}</dt>
@@ -132,8 +182,8 @@ export default function HeroAnatomy() {
               </div>
             ))}
           </dl>
-          <p className="mt-6 max-w-sm text-sm text-metaInk">
-            Flip the switch on the right. Same three documents, same messy reality, two very different outcomes.
+          <p className="mt-5 max-w-sm text-sm text-metaInk">
+            Flip the switch on the right. Hover or click any callout pill to inspect the mechanism.
           </p>
         </div>
 
@@ -141,12 +191,12 @@ export default function HeroAnatomy() {
           <div
             role="tablist"
             aria-label="Choose the AI stack"
-            className="relative mx-auto mb-6 grid w-full max-w-xl grid-cols-2 rounded-full border border-paperBorder bg-white p-1.5 shadow-paper"
+            className="relative mx-auto mb-5 grid w-full max-w-md grid-cols-2 rounded-full border border-paperBorder bg-white p-1.5 shadow-paper"
           >
             {(
               [
-                ["standard", "Standard AI Stack (RAG + VLM)"],
-                ["invar", "InvarLedger (3-Layer Neuro-Symbolic)"],
+                ["standard", "Standard AI Stack"],
+                ["invar", "InvarLedger Engine"],
               ] as const
             ).map(([id, label]) => {
               const active = stack === id;
@@ -155,8 +205,11 @@ export default function HeroAnatomy() {
                   key={id}
                   role="tab"
                   aria-selected={active}
-                  onClick={() => setStack(id)}
-                  className={`relative z-10 rounded-full px-3 py-3 text-[13px] font-bold leading-tight transition-colors sm:text-sm ${
+                  onClick={() => {
+                    setStack(id);
+                    setOpenCallout(null);
+                  }}
+                  className={`relative z-10 whitespace-nowrap rounded-full px-4 py-2.5 text-sm font-bold transition-colors ${
                     active ? "text-white" : "text-slateInk hover:text-ink"
                   }`}
                 >
@@ -176,29 +229,33 @@ export default function HeroAnatomy() {
           <ScaledStage>
             <svg className="absolute inset-0" width={STAGE_W} height={STAGE_H} viewBox={`0 0 ${STAGE_W} ${STAGE_H}`} aria-hidden>
               {[
-                "M250 140 L510 140",
-                "M125 262 C 125 330, 175 350, 225 372",
-                "M635 282 C 635 340, 600 352, 545 374",
+                "M250 140 L504 140",
+                "M125 262 C 125 326, 175 348, 222 370",
+                "M632 288 C 632 342, 598 354, 546 374",
               ].map((d, i) => (
                 <g key={d}>
-                  <path d={d} fill="none" stroke={lineColor} strokeOpacity={0.25} strokeWidth={5} strokeLinecap="round" />
+                  <path d={d} fill="none" stroke={lineColor} strokeOpacity={0.22} strokeWidth={5} strokeLinecap="round" />
                   <path
                     d={d}
                     fill="none"
                     stroke={lineColor}
-                    strokeWidth={2.5}
+                    strokeWidth={2.4}
                     strokeLinecap="round"
                     className={invar ? "" : "flow-dash"}
                     strokeDasharray={invar ? undefined : "6 8"}
                     style={{ transition: "stroke 0.3s" }}
                   />
-                  {!invar && i === 0 && <text x={366} y={132} fontSize={20} fill="#B91C1C" fontWeight={800}>✕</text>}
+                  {!invar && i === 0 && (
+                    <text x={368} y={132} fontSize={19} fill="#B91C1C" fontWeight={800}>
+                      ✕
+                    </text>
+                  )}
                 </g>
               ))}
             </svg>
 
             {/* Purchase Order */}
-            <PaperDoc style={{ left: 0, top: 20, width: 250, height: 240 }} title="PURCHASE ORDER" sub="#PO-99" rotate={-1.2}>
+            <PaperDoc style={{ left: 0, top: 18, width: 250, height: 242 }} title="PURCHASE ORDER" sub="#PO-99" rotate={-1.1}>
               <p className="font-mono text-[11px] text-metaInk">Vendor APEX · Plant TX-01</p>
               <p className="mt-3 text-[15px] font-bold leading-snug text-ink">1,200 × 2-inch SS Flow Valve</p>
               <p className="mt-1 font-mono text-[13px] text-slateInk">@ $40.00 / ea</p>
@@ -209,31 +266,33 @@ export default function HeroAnatomy() {
               </div>
             </PaperDoc>
 
-            {/* Truck Bill of Lading */}
-            <PaperDoc style={{ left: 510, top: 20, width: 250, height: 262 }} title="TRUCK BILL OF LADING" sub="TRK-1" rotate={1.4}>
-              <p className="font-mono text-[11px] text-metaInk">480 good + 24 damaged</p>
-              <div
-                className="absolute right-3 top-9 rotate-[-9deg] rounded border-2 border-failure px-2 py-0.5 font-mono text-[11px] font-extrabold tracking-wider text-failure"
-                aria-label="Damaged stamp"
-              >
-                DAMAGED · RCVD
+            {/* Truck Bill of Lading — stamp collision completely resolved */}
+            <PaperDoc style={{ left: 504, top: 18, width: 256, height: 270 }} title="TRUCK BILL OF LADING" sub="TRK-1" rotate={1.2}>
+              <div className="flex items-center justify-between gap-2">
+                <p className="font-mono text-[11px] text-metaInk">480 good · 24 damaged</p>
+                <span
+                  className="inline-block shrink-0 rotate-[-4deg] rounded border border-failure bg-[#FEF2F2] px-1.5 py-0.5 font-mono text-[9.5px] font-extrabold tracking-wider text-failure"
+                  aria-label="Damaged stamp"
+                >
+                  DAMAGED · RCVD
+                </span>
               </div>
-              <p className="mt-6 font-mono text-[10px] uppercase tracking-wider text-metaInk">Driver remark (real crop)</p>
+              <p className="mt-3 font-mono text-[10px] uppercase tracking-wider text-metaInk">Driver remark (real crop)</p>
               {/* eslint-disable-next-line @next/next/no-img-element */}
               <img
                 src="/assets/crops/fraud_35_00.png"
                 alt='Handwritten remark reading "35 damaged"'
-                className="mt-1 w-full rounded border border-paperBorder"
+                className="mt-1.5 w-full rounded border border-paperBorder"
               />
-              <p className="mt-1 text-right font-mono text-[11px] text-slateInk">reads: “35 damaged”</p>
+              <p className="mt-1.5 text-right font-mono text-[11px] text-slateInk">reads: “35 damaged”</p>
             </PaperDoc>
 
-            {/* Supplier invoice */}
-            <PaperDoc style={{ left: 215, top: 330, width: 330, height: 262 }} title="SUPPLIER INVOICES" sub="APEX" rotate={-0.6}>
-              <ul className="space-y-2.5 font-mono text-[12px]">
+            {/* Supplier Invoices */}
+            <PaperDoc style={{ left: 215, top: 326, width: 330, height: 258 }} title="SUPPLIER INVOICES" sub="APEX" rotate={-0.5}>
+              <ul className="space-y-2 font-mono text-[12px]">
                 <li className="flex justify-between gap-3 rounded border border-paperBorder bg-paper px-2.5 py-1.5">
                   <span className="text-ink">
-                    <b>INV-A</b> “Part #XJ-900” <span className="text-metaInk">50 ctn @ $465.60/ctn</span>
+                    <b>INV-A</b> “Part #XJ-900” <span className="text-metaInk">50 ctn @ $465.60</span>
                   </span>
                   <span className="shrink-0 font-bold text-verified">PAID</span>
                 </li>
@@ -256,93 +315,92 @@ export default function HeroAnatomy() {
             <AnimatePresence mode="popLayout">
               {!invar ? (
                 <>
-                  <Callout
+                  <CalloutPill
                     key="f1"
+                    id="f1"
                     tone="fail"
                     x={0}
-                    y={398}
-                    w={200}
-                    icon={<ShieldAlert size={15} />}
+                    y={410}
+                    w={202}
+                    icon={<ShieldAlert size={14} />}
                     title="Text Search Blind"
-                    body={
-                      <>
-                        “Part #XJ-900” shares <b>0 words</b> with “2-inch SS Flow Valve”. And “#XJ-999” overwrites an old valve.
-                      </>
-                    }
+                    shortLine="Zero shared words; #XJ-999 overwrites catalog."
+                    detail="“Part #XJ-900” shares 0 words with “2-inch SS Flow Valve”, while look-alike “#XJ-999” silently overwrites an existing ERP SKU."
+                    expanded={openCallout === "f1"}
+                    onToggle={setOpenCallout}
                   />
-                  <Callout
+                  <CalloutPill
                     key="f2"
+                    id="f2"
                     tone="fail"
                     x={262}
-                    y={160}
-                    w={236}
-                    icon={<ShieldAlert size={15} />}
+                    y={162}
+                    w={232}
+                    icon={<ShieldAlert size={14} />}
                     title="Illegal Ledger Rewrite"
-                    body={
-                      <>
-                        An unfrozen solver <b>mutates already-PAID Invoice A</b> when the double-bill arrives, and blames the wrong invoice.
-                      </>
-                    }
+                    shortLine="Solver rewrites already-PAID Invoice A history."
+                    detail="When duplicate Invoice C arrives, an unfrozen global solver shifts settled Truck 2 receipts away from PAID Invoice A and blames the wrong bill."
+                    expanded={openCallout === "f2"}
+                    onToggle={setOpenCallout}
                   />
-                  <Callout
+                  <CalloutPill
                     key="f3"
+                    id="f3"
                     tone="fail"
                     x={556}
-                    y={398}
+                    y={410}
                     w={204}
-                    icon={<ShieldAlert size={15} />}
+                    icon={<ShieldAlert size={14} />}
                     title="AI People-Pleasing"
-                    body={
-                      <>
-                        Asked “<b>Does it say 38?</b>”, the primed VLM rubber-stamps a <b>35</b> as 38. Fraud approved.
-                      </>
-                    }
+                    shortLine="Primed prompt rubber-stamps ‘35’ as ‘38’."
+                    detail="Asking a VLM “Does this say 38?” leaks the vendor’s claim into the prompt, causing confirmation bias to approve overbilling."
+                    expanded={openCallout === "f3"}
+                    onToggle={setOpenCallout}
                   />
                 </>
               ) : (
                 <>
-                  <Callout
+                  <CalloutPill
                     key="o1"
+                    id="o1"
                     tone="ok"
                     x={0}
-                    y={398}
-                    w={200}
-                    icon={<Lock size={15} />}
+                    y={410}
+                    w={202}
+                    icon={<Lock size={14} />}
                     title="Physics Lock"
-                    body={
-                      <>
-                        $465.60 ÷ 12 = <b>$38.80</b> (3% bulk). 30 kg net = 12 × 2.5 kg. Only a <b>12-pack</b> fits.
-                      </>
-                    }
+                    shortLine="Mass & carton price ratios lock 12-pack."
+                    detail="$465.60 ÷ 12 = $38.80 (3% bulk) and 30.0 kg net = 12 × 2.5 kg. Only a 12-pack satisfies physical conservation—#XJ-999 exits as NEW_SKU."
+                    expanded={openCallout === "o1"}
+                    onToggle={setOpenCallout}
                   />
-                  <Callout
+                  <CalloutPill
                     key="o2"
+                    id="o2"
                     tone="ok"
                     x={262}
-                    y={160}
-                    w={236}
-                    icon={<Lock size={15} />}
+                    y={162}
+                    w={232}
+                    icon={<Lock size={14} />}
                     title="GAAP Padlock"
-                    body={
-                      <>
-                        Invoice A’s <b>600 ea</b> are frozen. Invoice C’s 120 units have no truck behind them:{" "}
-                        <b>$4,656.00</b> double-bill caught.
-                      </>
-                    }
+                    shortLine="Paid 600 ea frozen; $4,656 dupe trapped."
+                    detail="Settled Invoice A capacity is subtracted before solving. Invoice C’s 120 unbacked units are isolated with a formal CP-SAT IIS proof."
+                    expanded={openCallout === "o2"}
+                    onToggle={setOpenCallout}
                   />
-                  <Callout
+                  <CalloutPill
                     key="o3"
+                    id="o3"
                     tone="ok"
                     x={556}
-                    y={398}
+                    y={410}
                     w={204}
-                    icon={<Lock size={15} />}
+                    icon={<Lock size={14} />}
                     title="Blindfolded Vision"
-                    body={
-                      <>
-                        Blind read: <b>35 @ 0.91</b>. The 38 never entered the prompt → <b>FRAUD CONFIRMED</b>.
-                      </>
-                    }
+                    shortLine="Blind read catches ‘35’—blocks ‘38’ fraud."
+                    detail="read_roi_blind() physically omits 38 from its arguments. The blind top-K beam reads 35 (p = 0.91), confirming a 3-unit overbill."
+                    expanded={openCallout === "o3"}
+                    onToggle={setOpenCallout}
                   />
                 </>
               )}
@@ -354,9 +412,9 @@ export default function HeroAnatomy() {
                   initial={{ opacity: 0, y: -6 }}
                   animate={{ opacity: 1, y: 0 }}
                   exit={{ opacity: 0 }}
-                  className="absolute left-1/2 top-[300px] -translate-x-1/2 rounded-full bg-verified px-4 py-1.5 font-mono text-xs font-bold text-white shadow-paper"
+                  className="absolute left-1/2 top-[292px] z-10 -translate-x-1/2 whitespace-nowrap rounded-full bg-verified px-4 py-1.5 font-mono text-xs font-bold text-white shadow-paper"
                 >
-                  ✓ all 3 documents locked in {FLAGSHIP_LATENCY_MS.toFixed(2)} ms (CPU symbolic)
+                  ✓ all 3 documents locked · 4.6 ms p95 symbolic CPU
                 </motion.div>
               )}
             </AnimatePresence>
@@ -366,4 +424,3 @@ export default function HeroAnatomy() {
     </section>
   );
 }
-
