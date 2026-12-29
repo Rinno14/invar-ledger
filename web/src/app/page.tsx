@@ -9,6 +9,7 @@ import EngineRoom, { type EngineTab } from "@/components/EngineRoom";
 import Footer from "@/components/Footer";
 import HeroAnatomy from "@/components/HeroAnatomy";
 import Navbar from "@/components/Navbar";
+import ValueProposition from "@/components/ValueProposition";
 
 export default function Page() {
   const [engineTab, setEngineTab] = useState<EngineTab>(1);
@@ -26,6 +27,7 @@ export default function Page() {
       <Navbar />
       <ArchivalMarginRuler />
       <HeroAnatomy />
+      <ValueProposition onJumpToEngine={jumpToEngine} />
       <BellCurvePinch />
       <EngineRoom activeTab={engineTab} onTabChange={setEngineTab} />
       <BenchmarkSuite onJumpToEngine={jumpToEngine} />

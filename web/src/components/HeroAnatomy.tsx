@@ -255,64 +255,233 @@ export default function HeroAnatomy() {
           </div>
 
           <ScaledStage>
-            <svg className="absolute inset-0" width={STAGE_W} height={STAGE_H} viewBox={`0 0 ${STAGE_W} ${STAGE_H}`} aria-hidden>
+            <svg
+              className="absolute inset-0 overflow-visible"
+              width={STAGE_W}
+              height={STAGE_H}
+              viewBox={`0 0 ${STAGE_W} ${STAGE_H}`}
+              aria-hidden
+            >
+              <defs>
+                <filter id="hero-glow-ok" x="-40%" y="-40%" width="180%" height="180%">
+                  <feGaussianBlur stdDeviation="2.6" result="blur" />
+                  <feMerge>
+                    <feMergeNode in="blur" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
+                <filter id="hero-glow-err" x="-40%" y="-40%" width="180%" height="180%">
+                  <feGaussianBlur stdDeviation="2.6" result="blur" />
+                  <feMerge>
+                    <feMergeNode in="blur" />
+                    <feMergeNode in="SourceGraphic" />
+                  </feMerge>
+                </filter>
+              </defs>
+
+              {/* Double-Rail Comet Traces on All 3 Document Bridges */}
               {[
-                { d: "M250 140 L504 140", dur: "2.4s", r: 4.2, begin: "0s" },
-                { d: "M125 262 C 125 326, 175 348, 222 370", dur: "2.9s", r: 4.0, begin: "0.4s" },
-                { d: "M632 288 C 632 342, 598 354, 546 374", dur: "2.6s", r: 4.0, begin: "0.9s" },
+                { id: "top-rail", d: "M 250 116 L 504 116", dur: "1.9s", dash: "44 210", total: 254 },
+                { id: "left-rail", d: "M 125 260 C 125 328, 170 350, 215 372", dur: "2.4s", dash: "38 190", total: 228 },
+                { id: "right-rail", d: "M 632 288 C 632 340, 598 354, 545 374", dur: "2.2s", dash: "36 184", total: 220 },
               ].map((seg) => (
-                <g key={seg.d}>
-                  <path d={seg.d} fill="none" stroke={lineColor} strokeOpacity={0.2} strokeWidth={5.5} strokeLinecap="round" />
+                <g key={seg.id}>
+                  {/* Outer recessed conduit */}
                   <path
                     d={seg.d}
                     fill="none"
                     stroke={lineColor}
-                    strokeWidth={2.4}
+                    strokeOpacity={0.14}
+                    strokeWidth={8}
                     strokeLinecap="round"
-                    className="flow-dash"
-                    strokeDasharray="6 8"
-                    style={{ transition: "stroke 0.3s" }}
                   />
-                  {/* Continuous kinetic telemetry packet */}
-                  <circle r={seg.r} fill={invar ? "#10B981" : "#EF4444"}>
-                    <animateMotion dur={seg.dur} begin={seg.begin} repeatCount="indefinite" path={seg.d} />
-                  </circle>
-                  <circle r={seg.r + 3.2} fill={invar ? "#6EE7B7" : "#FCA5A5"} fillOpacity={0.35}>
-                    <animateMotion dur={seg.dur} begin={seg.begin} repeatCount="indefinite" path={seg.d} />
-                  </circle>
+                  {/* Center hairline track */}
+                  <path
+                    d={seg.d}
+                    fill="none"
+                    stroke={lineColor}
+                    strokeOpacity={0.45}
+                    strokeWidth={1.6}
+                    strokeDasharray="4 6"
+                  />
+                  {/* Sweeping comet beam */}
+                  <path
+                    d={seg.d}
+                    fill="none"
+                    stroke={invar ? "#10B981" : "#EF4444"}
+                    strokeWidth={3}
+                    strokeLinecap="round"
+                    strokeDasharray={seg.dash}
+                    filter={invar ? "url(#hero-glow-ok)" : "url(#hero-glow-err)"}
+                  >
+                    <animate
+                      attributeName="stroke-dashoffset"
+                      from={seg.total}
+                      to={0}
+                      dur={seg.dur}
+                      repeatCount="indefinite"
+                    />
+                  </path>
                 </g>
               ))}
 
-              {/* Center Top Intersection Node: pulsing Breach X vs Locked Shield */}
-              <g transform="translate(377 140)">
-                <motion.circle
-                  r={18}
+              {/* TOP BRIDGE: Colliding Breach Orbs vs Synchronized Relay Pill */}
+              {!invar ? (
+                <g>
+                  <circle r={4.5} fill="#EF4444" filter="url(#hero-glow-err)">
+                    <animateMotion dur="1.6s" repeatCount="indefinite" path="M 250 116 L 368 116" />
+                  </circle>
+                  <circle r={4.5} fill="#F59E0B" filter="url(#hero-glow-err)">
+                    <animateMotion dur="1.6s" repeatCount="indefinite" path="M 504 116 L 386 116" />
+                  </circle>
+                </g>
+              ) : (
+                <circle r={4.5} fill="#10B981" filter="url(#hero-glow-ok)">
+                  <animateMotion dur="2.0s" repeatCount="indefinite" path="M 250 116 L 504 116" />
+                </circle>
+              )}
+
+              {/* Center Mechanical Relay Pill at (377, 116) — clear above CalloutPill f2/o2 (y=162) */}
+              <g transform="translate(377 116)">
+                <motion.rect
+                  x={-72}
+                  y={-15}
+                  width={144}
+                  height={30}
+                  rx={15}
                   fill="none"
                   stroke={invar ? "#0F766E" : "#B91C1C"}
                   strokeWidth={2}
-                  animate={{ r: [13, 21, 13], opacity: [0.65, 0, 0.65] }}
+                  animate={{ scale: [1, 1.12, 1], opacity: [0.55, 0, 0.55] }}
+                  transition={{ duration: 2.0, repeat: Infinity, ease: "easeOut" }}
+                  style={{ transformOrigin: "0px 0px" }}
+                />
+                <rect
+                  x={-68}
+                  y={-13}
+                  width={136}
+                  height={26}
+                  rx={13}
+                  fill={invar ? "#ECFDF5" : "#FEF2F2"}
+                  stroke={invar ? "#0F766E" : "#B91C1C"}
+                  strokeWidth={1.8}
+                />
+                <text
+                  x={0}
+                  y={4}
+                  textAnchor="middle"
+                  fontSize={10}
+                  fontWeight={800}
+                  letterSpacing="0.06em"
+                  fill={invar ? "#065F46" : "#991B1B"}
+                  fontFamily="var(--font-mono)"
+                >
+                  {invar ? "LOCK · 600 EA FROZEN" : "✕ 120 EA STOLEN"}
+                </text>
+              </g>
+
+              {/* LEFT BRIDGE: Horizontal Gliding Data Payload Capsule (Bounce on Fail vs Dock on Lock) */}
+              <g key={`left-cap-${stack}`}>
+                <animateMotion
+                  dur={invar ? "3.2s" : "3.4s"}
+                  repeatCount="indefinite"
+                  path={
+                    invar
+                      ? "M 125 260 C 125 328, 170 350, 215 372"
+                      : "M 125 260 C 125 320, 162 342, 198 362 C 162 342, 125 320, 125 260"
+                  }
+                />
+                <rect
+                  x={-48}
+                  y={-11}
+                  width={96}
+                  height={22}
+                  rx={11}
+                  fill={invar ? "#0F766E" : "#B91C1C"}
+                  stroke="#FFFFFF"
+                  strokeWidth={1.5}
+                />
+                <text
+                  x={0}
+                  y={3.5}
+                  textAnchor="middle"
+                  fontSize={9.5}
+                  fontWeight={700}
+                  fill="#FFFFFF"
+                  fontFamily="var(--font-mono)"
+                >
+                  {invar ? "12×2.5kg ✓" : "cos = 0.00 ?"}
+                </text>
+              </g>
+
+              {/* Emerald arrival docking ring at INV-A side */}
+              {invar && (
+                <motion.circle
+                  cx={215}
+                  cy={372}
+                  r={7}
+                  fill="none"
+                  stroke="#10B981"
+                  strokeWidth={2}
+                  animate={{ r: [5, 16, 5], opacity: [0.85, 0, 0.85] }}
+                  transition={{ duration: 2.0, repeat: Infinity, ease: "easeOut" }}
+                />
+              )}
+
+              {/* RIGHT BRIDGE: Upward Prompt-Leak Capsule (!invar) vs One-Way Downward Blind Read (invar) */}
+              <g key={`right-cap-${stack}`}>
+                <animateMotion
+                  dur="3.0s"
+                  repeatCount="indefinite"
+                  path={
+                    invar
+                      ? "M 632 288 C 632 340, 598 354, 545 374"
+                      : "M 545 374 C 598 354, 632 340, 632 288"
+                  }
+                />
+                <rect
+                  x={-50}
+                  y={-11}
+                  width={100}
+                  height={22}
+                  rx={11}
+                  fill={invar ? "#0F766E" : "#B91C1C"}
+                  stroke="#FFFFFF"
+                  strokeWidth={1.5}
+                />
+                <text
+                  x={0}
+                  y={3.5}
+                  textAnchor="middle"
+                  fontSize={9.5}
+                  fontWeight={700}
+                  fill="#FFFFFF"
+                  fontFamily="var(--font-mono)"
+                >
+                  {invar ? 'blind: "35" ✓' : '"Says 38?" ↗'}
+                </text>
+              </g>
+
+              {/* Downward echo dot on Standard AI showing primed rubber-stamp */}
+              {!invar && (
+                <circle r={4} fill="#F59E0B">
+                  <animateMotion dur="1.9s" repeatCount="indefinite" path="M 632 288 C 632 340, 598 354, 545 374" />
+                </circle>
+              )}
+
+              {/* Emerald docking ring on right link */}
+              {invar && (
+                <motion.circle
+                  cx={545}
+                  cy={374}
+                  r={7}
+                  fill="none"
+                  stroke="#10B981"
+                  strokeWidth={2}
+                  animate={{ r: [5, 16, 5], opacity: [0.85, 0, 0.85] }}
                   transition={{ duration: 2.1, repeat: Infinity, ease: "easeOut" }}
                 />
-                <circle r={13} fill={invar ? "#ECFDF5" : "#FEF2F2"} stroke={invar ? "#0F766E" : "#B91C1C"} strokeWidth={2} />
-                {invar ? (
-                  <path
-                    d="M -4.5 0.5 L -1.5 3.5 L 5 -3.5"
-                    fill="none"
-                    stroke="#0F766E"
-                    strokeWidth={2.4}
-                    strokeLinecap="round"
-                    strokeLinejoin="round"
-                  />
-                ) : (
-                  <path
-                    d="M -4 -4 L 4 4 M 4 -4 L -4 4"
-                    fill="none"
-                    stroke="#B91C1C"
-                    strokeWidth={2.4}
-                    strokeLinecap="round"
-                  />
-                )}
-              </g>
+              )}
             </svg>
 
             {/* Purchase Order */}
@@ -326,15 +495,35 @@ export default function HeroAnatomy() {
             >
               <p className="font-mono text-[11px] text-metaInk">Vendor APEX · Plant TX-01</p>
               <p className="mt-3 text-[15px] font-bold leading-snug text-ink">1,200 × 2-inch SS Flow Valve</p>
-              <p className="mt-1 font-mono text-[13px] text-slateInk">@ $40.00 / ea</p>
-              <p className="font-mono text-[13px] text-slateInk">2.5 kg / ea</p>
+              <div className="mt-2 flex flex-wrap gap-1.5 font-mono text-[11.5px]">
+                <span
+                  className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 transition-colors ${
+                    invar
+                      ? "border-verified/50 bg-[#ECFDF5] font-bold text-[#065F46]"
+                      : "border-paperBorder bg-paper text-slateInk"
+                  }`}
+                >
+                  {invar && <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-verified" aria-hidden />}
+                  @ $40.00 / ea
+                </span>
+                <span
+                  className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 transition-colors ${
+                    invar
+                      ? "border-verified/50 bg-[#ECFDF5] font-bold text-[#065F46]"
+                      : "border-paperBorder bg-paper text-slateInk"
+                  }`}
+                >
+                  {invar && <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-verified" aria-hidden />}
+                  2.5 kg / ea
+                </span>
+              </div>
               <div className="mt-4 flex justify-between border-t border-paperBorder pt-2 font-mono text-[12px] text-ink">
                 <span>TOTAL</span>
                 <span className="font-bold">$48,000.00</span>
               </div>
             </PaperDoc>
 
-            {/* Truck Bill of Lading — stamp collision resolved + live optical scan beam */}
+            {/* Truck Bill of Lading — stamp collision resolved + corner reticle + laser scan wash */}
             <PaperDoc
               style={{ left: 504, top: 18, width: 256, height: 270 }}
               title="TRUCK BILL OF LADING"
@@ -353,7 +542,7 @@ export default function HeroAnatomy() {
                 </span>
               </div>
               <div className="mt-3 flex items-center justify-between gap-1.5">
-                <p className="font-mono text-[10px] uppercase tracking-wider text-metaInk">Driver remark (real crop)</p>
+                <p className="font-mono text-[10px] uppercase tracking-wider text-metaInk">Driver remark</p>
                 <span
                   className={`rounded-full px-1.5 py-0.5 font-mono text-[9px] font-bold ${
                     invar
@@ -361,7 +550,7 @@ export default function HeroAnatomy() {
                       : "border border-failure/40 bg-[#FEF2F2] text-[#991B1B]"
                   }`}
                 >
-                  {invar ? "BLIND → 35 ✓" : "PRIMED → 38 ✕"}
+                  {invar ? "BLIND p=.91 → 35 ✓" : 'PRIMED "38?" → 38 ✕'}
                 </span>
               </div>
               <div className="relative mt-1.5 overflow-hidden rounded border border-paperBorder">
@@ -371,15 +560,30 @@ export default function HeroAnatomy() {
                   alt='Handwritten remark reading "35 damaged"'
                   className="block w-full"
                 />
-                {/* Animated optical inspection scan-line */}
+                {/* Corner Reticle Brackets */}
+                {[
+                  "left-1 top-1 border-l-2 border-t-2",
+                  "right-1 top-1 border-r-2 border-t-2",
+                  "bottom-1 left-1 border-b-2 border-l-2",
+                  "bottom-1 right-1 border-b-2 border-r-2",
+                ].map((c) => (
+                  <span
+                    key={c}
+                    aria-hidden
+                    className={`pointer-events-none absolute h-2.5 w-2.5 ${
+                      invar ? "border-verified" : "border-failure"
+                    } ${c}`}
+                  />
+                ))}
+                {/* Translucent laser scanner wash band */}
                 <motion.div
                   aria-hidden
-                  animate={{ y: ["-10%", "105%", "-10%"] }}
-                  transition={{ duration: 2.9, repeat: Infinity, ease: "easeInOut" }}
-                  className={`pointer-events-none absolute inset-x-0 top-0 h-[2px] ${
+                  animate={{ y: ["-25%", "320%", "-25%"] }}
+                  transition={{ duration: 2.8, repeat: Infinity, ease: "easeInOut" }}
+                  className={`pointer-events-none absolute inset-x-0 top-0 h-6 ${
                     invar
-                      ? "bg-emeraldSig shadow-[0_0_10px_2px_rgba(16,185,129,0.75)]"
-                      : "bg-failure shadow-[0_0_10px_2px_rgba(239,68,68,0.7)]"
+                      ? "border-b-2 border-emeraldSig bg-gradient-to-t from-emeraldSig/30 to-transparent"
+                      : "border-b-2 border-failure bg-gradient-to-t from-failure/25 to-transparent"
                   }`}
                 />
               </div>
@@ -411,25 +615,29 @@ export default function HeroAnatomy() {
                   <span className="text-ink">
                     <b>INV-A</b> “#XJ-900” <span className="text-metaInk">50 ctn @ $465.60</span>
                   </span>
-                  {invar ? (
-                    <span className="shrink-0 font-bold text-[#065F46]">🔒 FROZEN</span>
-                  ) : (
-                    <motion.span
-                      animate={{ opacity: [1, 0.45, 1] }}
-                      transition={{ duration: 1.4, repeat: Infinity }}
-                      className="shrink-0 font-bold text-[#991B1B]"
-                    >
-                      REWRITTEN!
-                    </motion.span>
-                  )}
+                  <motion.span
+                    key={`inva-${stack}`}
+                    initial={{ scale: 1.2, opacity: 0.4 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    transition={{ type: "spring", stiffness: 420, damping: 20 }}
+                    className={`shrink-0 font-bold ${invar ? "text-[#065F46]" : "text-[#991B1B]"}`}
+                  >
+                    {invar ? "🔒 FROZEN" : "REWRITTEN!"}
+                  </motion.span>
                 </li>
                 <li className="flex items-center justify-between gap-2 rounded border border-paperBorder bg-paper px-2.5 py-1.5">
                   <span className="text-ink">
                     <b>INV-B</b> “#XJ-999” <span className="text-metaInk">sneaky new part</span>
                   </span>
-                  <span className={`shrink-0 font-bold ${invar ? "text-verified" : "text-review"}`}>
+                  <motion.span
+                    key={`invb-${stack}`}
+                    initial={{ scale: 1.2, opacity: 0.4 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    transition={{ type: "spring", stiffness: 420, damping: 20 }}
+                    className={`shrink-0 font-bold ${invar ? "text-verified" : "text-review"}`}
+                  >
                     {invar ? "NEW_SKU ✓" : "OPEN"}
-                  </span>
+                  </motion.span>
                 </li>
                 <li
                   className={`flex items-center justify-between gap-2 rounded border px-2.5 py-1.5 transition-colors ${
@@ -439,17 +647,15 @@ export default function HeroAnatomy() {
                   <span className={invar ? "text-[#064E3B]" : "text-[#7F1D1D]"}>
                     <b>INV-C</b> “#XJ-900” <span>10 ctn (duplicate)</span>
                   </span>
-                  {invar ? (
-                    <span className="shrink-0 font-bold text-[#065F46]">BLOCKED</span>
-                  ) : (
-                    <motion.span
-                      animate={{ opacity: [1, 0.45, 1] }}
-                      transition={{ duration: 1.2, repeat: Infinity }}
-                      className="shrink-0 font-bold text-[#991B1B]"
-                    >
-                      DUPE
-                    </motion.span>
-                  )}
+                  <motion.span
+                    key={`invc-${stack}`}
+                    initial={{ scale: 1.2, opacity: 0.4 }}
+                    animate={{ scale: 1, opacity: 1 }}
+                    transition={{ type: "spring", stiffness: 420, damping: 20 }}
+                    className={`shrink-0 font-bold ${invar ? "text-[#065F46]" : "text-[#991B1B]"}`}
+                  >
+                    {invar ? "BLOCKED" : "DUPE"}
+                  </motion.span>
                 </li>
               </ul>
               <p className="mt-3 font-mono text-[11px] text-metaInk">No pack size printed. No SKU. Just a code.</p>
@@ -549,18 +755,20 @@ export default function HeroAnatomy() {
               )}
             </AnimatePresence>
 
-            <AnimatePresence>
-              {invar && (
-                <motion.div
-                  initial={{ opacity: 0, y: -6 }}
-                  animate={{ opacity: 1, y: 0 }}
-                  exit={{ opacity: 0 }}
-                  className="absolute left-1/2 top-[292px] z-10 -translate-x-1/2 whitespace-nowrap rounded-full bg-verified px-4 py-1.5 font-mono text-xs font-bold text-white shadow-paper"
-                >
-                  ✓ all 3 documents locked · 4.6 ms p95 symbolic CPU
-                </motion.div>
-              )}
-            </AnimatePresence>
+            <div className="pointer-events-none absolute inset-x-0 top-[286px] z-10 flex justify-center">
+              <AnimatePresence>
+                {invar && (
+                  <motion.div
+                    initial={{ opacity: 0, y: -6, scale: 0.96 }}
+                    animate={{ opacity: 1, y: 0, scale: 1 }}
+                    exit={{ opacity: 0, scale: 0.96 }}
+                    className="whitespace-nowrap rounded-full bg-verified px-4 py-1.5 font-mono text-xs font-bold text-white shadow-paper"
+                  >
+                    ✓ all 3 documents locked · 4.6 ms p95 symbolic CPU
+                  </motion.div>
+                )}
+              </AnimatePresence>
+            </div>
           </ScaledStage>
         </div>
       </div>

@@ -3,8 +3,8 @@
 import { useEffect, useState } from "react";
 
 const CHAPTERS = [
-  { code: "00", label: "TOP", href: "#top", id: "top" },
-  { code: "01", label: "ANATOMY", href: "#anatomy", id: "anatomy" },
+  { code: "00", label: "ANATOMY", href: "#anatomy", id: "anatomy" },
+  { code: "01", label: "VALUE", href: "#value", id: "value" },
   { code: "02", label: "PINCH", href: "#philosophy", id: "philosophy" },
   { code: "03", label: "ENGINE", href: "#engine-room", id: "engine-room" },
   { code: "04", label: "PROOF", href: "#outcomes", id: "outcomes" },
@@ -25,10 +25,14 @@ export default function ArchivalMarginRuler() {
 
       const mid = window.innerHeight * 0.42;
       let idx = 0;
-      for (let i = 1; i < CHAPTERS.length; i++) {
-        const el = document.getElementById(CHAPTERS[i].id);
-        if (el && el.getBoundingClientRect().top <= mid) {
-          idx = i;
+      if (scrollY + window.innerHeight >= document.documentElement.scrollHeight - 24) {
+        idx = CHAPTERS.length - 1;
+      } else {
+        for (let i = 1; i < CHAPTERS.length; i++) {
+          const el = document.getElementById(CHAPTERS[i].id);
+          if (el && el.getBoundingClientRect().top <= mid) {
+            idx = i;
+          }
         }
       }
       setActiveIdx(idx);

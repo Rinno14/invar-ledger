@@ -8,6 +8,7 @@ import { GITHUB_URL } from "@/lib/links";
 
 const LINKS = [
   { href: "#anatomy", label: "Anatomy" },
+  { href: "#value", label: "Value" },
   { href: "#philosophy", label: "Philosophy" },
   { href: "#engine-room", label: "Engine Room" },
   { href: "#outcomes", label: "Outcomes" },
