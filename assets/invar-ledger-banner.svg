@@ -33,7 +33,7 @@
     <rect x="406" y="298" width="140" height="34" rx="17" fill="#FFFFFF" stroke="#E5E3DC"/>
     <text x="476" y="320" text-anchor="middle" fill="#065F46" font-weight="700">0 GAAP edits</text>
     <rect x="556" y="298" width="132" height="34" rx="17" fill="#13151A" stroke="#242833"/>
-    <text x="622" y="320" text-anchor="middle" fill="#34D399" font-weight="700">4.58 ms p95</text>
+    <text x="622" y="320" text-anchor="middle" fill="#34D399" font-weight="700">4.60 ms p95</text>
   </g>
 
   <g filter="url(#sh)" font-family="Menlo, 'JetBrains Mono', Consolas, monospace">
