@@ -194,6 +194,21 @@ streamlit run app.py                                            # Legacy Streaml
 
 ---
 
+## Scope, Assumptions & Production Path
+
+Explicit v1 engineering boundaries and how each layer degrades safely when real-world ERP data gets messy:
+
+| Boundary / Assumption | Production Degradation Path |
+| :--- | :--- |
+| **Controlled Synthetic Benchmarks** *(Isolated Ablation)*<br>The 260-scenario suite isolates exact math and visual failure modes—not chaotic, skewed ERP dumps. | Proves invariant correctness via clean ablations against unconstrained LLM/RAG baselines; pairs upstream with document normalizers and vendor entity resolution. |
+| **Physical Mass Is a Tie-Breaker, Not a Dependency** *(Pay Human Tax Once)*<br>The demo injects scale mass to break `50 × 0.96 = 48.00`, whereas many real ERPs lack clean per-SKU weights. | Layer 1 uses missing-modality renormalization (dropping absent channels cleanly). Unbroken ties fail closed to 1-click review and write the confirmed mapping into an `O(1)` vendor alias graph—paid once, not per invoice. |
+| **Garbage Scans & Imperfect VLM Beams** *(Fails Rate, Never Precision)*<br>Real BoLs are stained or skewed, and commercial VLM APIs rarely expose calibrated token beam logprobs. | A deterministic pre-flight gate (blur variance, skew, layout confidence) exits unreadable scans early without burning tokens. Layer 2's conservation-of-flow checksum rejects OCR digit misreads—bad scans lower automation rate, never causing silent financial leaks. |
+| **Core Engine Only** *(Stateless Kernel)*<br>SAP/NetSuite connectors, legacy EDI parsers, and off-system PO email/WhatsApp workflows are excluded from v1. | Keeps the neuro-symbolic reconciliation kernel stateless, auditable, and sub-5 ms behind a strict JSON schema. |
+
+> **Directional Takeaway:** `InvarLedger` is not pitched as a drop-in ERP replacement, but as an architectural blueprint for high-stakes enterprise AI—pairing neural extraction (**propose**) with classical constraint solvers and fail-closed physical/accounting invariants (**verify**) where pure prompting and unconstrained agent loops hit a hard ceiling.
+
+---
+
 ## License
 
 Built by [Rahul Yalavarthi](https://www.linkedin.com/in/rahul-yalavarthi-2a7337213) · [GitHub](https://github.com/Rinno14/invar-ledger) · Released under the [MIT License](LICENSE).

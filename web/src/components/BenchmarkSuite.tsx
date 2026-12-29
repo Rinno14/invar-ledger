@@ -97,7 +97,7 @@ export default function BenchmarkSuite({
   ];
 
   return (
-    <section id="outcomes" className="bg-paper-grain relative scroll-mt-28 pb-20 pt-16 text-ink">
+    <section id="outcomes" className="bg-paper-grain relative scroll-mt-28 pb-12 pt-16 text-ink">
       <span id="benchmarks" className="absolute -top-28" aria-hidden />
 
       {/* Chapter 4 Header */}

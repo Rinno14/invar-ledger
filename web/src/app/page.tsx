@@ -5,6 +5,7 @@ import { useState } from "react";
 import ArchivalMarginRuler from "@/components/ArchivalMarginRuler";
 import BellCurvePinch from "@/components/BellCurvePinch";
 import BenchmarkSuite from "@/components/BenchmarkSuite";
+import EngineeringBoundaries from "@/components/EngineeringBoundaries";
 import EngineRoom, { type EngineTab } from "@/components/EngineRoom";
 import Footer from "@/components/Footer";
 import HeroAnatomy from "@/components/HeroAnatomy";
@@ -31,6 +32,7 @@ export default function Page() {
       <BellCurvePinch />
       <EngineRoom activeTab={engineTab} onTabChange={setEngineTab} />
       <BenchmarkSuite onJumpToEngine={jumpToEngine} />
+      <EngineeringBoundaries />
       <Footer />
     </main>
   );
