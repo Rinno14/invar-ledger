@@ -8,7 +8,7 @@
   <a href="#architecture"><img src="https://img.shields.io/badge/solver-OR--Tools%20MCMF%20%2B%20CP--SAT-0F766E?style=flat-square" alt="OR-Tools MCMF + CP-SAT" /></a>
   <a href="#observed-260-scenario-steelmanned-benchmarks-seed42"><img src="https://img.shields.io/badge/tests-45%2F45%20passing-10B981?style=flat-square" alt="45/45 Tests Passing" /></a>
   <a href="#observed-260-scenario-steelmanned-benchmarks-seed42"><img src="https://img.shields.io/badge/p95%20solver-4.60%20ms-3B82F6?style=flat-square" alt="4.60 ms p95 Solver" /></a>
-  <a href="#license"><img src="https://img.shields.io/badge/License-MIT-F59E0B?style=flat-square" alt="License: MIT" /></a>
+  <a href="LICENSE"><img src="https://img.shields.io/badge/License-MIT-F59E0B?style=flat-square" alt="License: MIT" /></a>
 </p>
 
 <p align="center">
@@ -196,4 +196,4 @@ streamlit run app.py                                            # Legacy Streaml
 
 ## License
 
-Built by [Rahul Yalavarthi](https://www.linkedin.com/in/rahul-yalavarthi) · [GitHub](https://github.com/Rinno14/invar-ledger) · MIT License (see `pyproject.toml`).
+Built by [Rahul Yalavarthi](https://www.linkedin.com/in/rahul-yalavarthi-2a7337213) · [GitHub](https://github.com/Rinno14/invar-ledger) · Released under the [MIT License](LICENSE).
