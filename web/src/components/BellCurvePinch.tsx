@@ -103,7 +103,7 @@ export default function BellCurvePinch() {
   const precision = 53.85 + (100 - 53.85) * t;
 
   return (
-    <section id="philosophy" className="bg-paper-grain relative scroll-mt-28 px-6 pb-20 pt-8">
+    <section id="philosophy" className="bg-paper-grain relative scroll-mt-28 px-4 pb-20 pt-8 sm:px-6">
       <span id="pinch" className="absolute -top-28" aria-hidden />
       <div className="mx-auto max-w-6xl">
         <p className="font-mono text-xs font-medium uppercase tracking-[0.18em] text-verified">
@@ -117,27 +117,27 @@ export default function BellCurvePinch() {
           unsolvable edge cases are left for people.
         </p>
 
-        <div className="mt-8 rounded-2xl border border-paperBorder bg-white p-5 shadow-paper sm:p-8">
-          <div className="flex flex-wrap items-center justify-between gap-4">
+        <div className="mt-8 overflow-hidden rounded-2xl border border-paperBorder bg-white p-4 shadow-paper sm:p-8">
+          <div className="flex flex-col gap-4 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
             <div
               role="tablist"
               aria-label="Distribution view"
-              className="inline-flex rounded-full border border-paperBorder bg-paper p-1"
+              className="grid w-full grid-cols-2 rounded-full border border-paperBorder bg-paper p-1 sm:inline-flex sm:w-auto"
             >
               {(
                 [
-                  [0, "Standard AI Uncertainty"],
-                  [1, "InvarLedger Pinch"],
+                  [0, "Standard AI", "Standard AI Uncertainty"],
+                  [1, "InvarLedger Pinch", "InvarLedger Pinch"],
                 ] as const
-              ).map(([target, label]) => {
+              ).map(([target, shortLabel, fullLabel]) => {
                 const active = target === 0 ? t < 0.5 : t >= 0.5;
                 return (
                   <button
-                    key={label}
+                    key={fullLabel}
                     role="tab"
                     aria-selected={active}
                     onClick={() => go(target)}
-                    className={`whitespace-nowrap rounded-full px-4 py-2 text-sm font-bold transition-colors ${
+                    className={`whitespace-nowrap rounded-full px-2.5 py-2 text-center text-xs font-bold transition-colors sm:px-4 sm:text-sm ${
                       active
                         ? target === 0
                           ? "bg-failure text-white"
@@ -145,25 +145,35 @@ export default function BellCurvePinch() {
                         : "text-slateInk hover:text-ink"
                     }`}
                   >
-                    {label}
+                    <span className="sm:hidden">{shortLabel}</span>
+                    <span className="hidden sm:inline">{fullLabel}</span>
                   </button>
                 );
               })}
             </div>
-            <div className="flex gap-6 font-mono">
+            <div className="grid w-full grid-cols-2 gap-3 font-mono sm:flex sm:w-auto sm:gap-6">
               <div>
-                <p className="text-[11px] uppercase tracking-wider text-metaInk">Auto-approve precision</p>
-                <p className={`text-3xl font-bold ${t > 0.98 ? "text-verified" : "text-failure"}`}>
+                <p className="text-[10.5px] uppercase tracking-wider text-metaInk sm:text-[11px]">
+                  Auto-approve precision
+                </p>
+                <p className={`text-2xl font-bold sm:text-3xl ${t > 0.98 ? "text-verified" : "text-failure"}`}>
                   {precision.toFixed(2)}%
                 </p>
               </div>
               <div>
-                <p className="text-[11px] uppercase tracking-wider text-metaInk">Silent ledger errors</p>
-                <p className={`text-3xl font-bold ${t > 0.98 ? "text-verified" : "text-failure"}`}>
+                <p className="text-[10.5px] uppercase tracking-wider text-metaInk sm:text-[11px]">
+                  Silent ledger errors
+                </p>
+                <p className={`text-2xl font-bold sm:text-3xl ${t > 0.98 ? "text-verified" : "text-failure"}`}>
                   {silentErr.toFixed(2)}%
                 </p>
               </div>
             </div>
+          </div>
+
+          <div className="mt-5 flex items-center justify-between font-mono text-[9.5px] font-bold uppercase tracking-wider sm:hidden">
+            <span className="text-[#065F46]">Auto-Approve Zone</span>
+            <span className="text-[#92400E]">Human Escalation Zone</span>
           </div>
 
           <svg

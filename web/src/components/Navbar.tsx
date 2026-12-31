@@ -7,11 +7,11 @@ import { getHealth, type EngineSource, type Health } from "@/lib/api";
 import { GITHUB_URL } from "@/lib/links";
 
 const LINKS = [
-  { href: "#anatomy", label: "Anatomy" },
-  { href: "#value", label: "Value" },
-  { href: "#philosophy", label: "Philosophy" },
-  { href: "#engine-room", label: "Engine Room" },
-  { href: "#outcomes", label: "Outcomes" },
+  { href: "#anatomy", label: "Anatomy", shortLabel: "Anatomy" },
+  { href: "#value", label: "Value", shortLabel: "Value" },
+  { href: "#philosophy", label: "Philosophy", shortLabel: "Pinch" },
+  { href: "#engine-room", label: "Engine Room", shortLabel: "Engine" },
+  { href: "#outcomes", label: "Outcomes", shortLabel: "Outcomes" },
 ];
 
 export default function Navbar() {
@@ -78,8 +78,8 @@ export default function Navbar() {
         aria-label="Primary"
         className={`pointer-events-auto flex w-full max-w-5xl flex-col gap-2 rounded-2xl border px-4 py-2.5 backdrop-blur-md transition-colors duration-300 md:flex-row md:items-center md:gap-4 md:rounded-full md:px-5 ${shell}`}
       >
-        <div className="flex items-center gap-3 md:contents">
-          <a href="#top" className="flex shrink-0 items-center gap-2 whitespace-nowrap font-semibold tracking-tight">
+        <div className="flex items-center gap-2 sm:gap-3 md:contents">
+          <a href="#top" className="flex shrink-0 items-center gap-1.5 whitespace-nowrap text-sm font-semibold tracking-tight sm:gap-2 sm:text-base">
             <span
               aria-hidden
               className={`grid h-6 w-6 shrink-0 place-items-center rounded-md font-mono text-xs font-bold ${
@@ -100,10 +100,10 @@ export default function Navbar() {
             ))}
           </div>
 
-          <div className="ml-auto flex shrink-0 items-center gap-2 sm:gap-2.5">
+          <div className="ml-auto flex shrink-0 items-center gap-1.5 sm:gap-2.5">
             <span
               title={statusTooltip}
-              className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-3 py-1 font-mono text-xs font-medium ${
+              className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full border px-2.5 py-1 font-mono text-[11px] font-medium sm:px-3 sm:text-xs ${
                 dark ? "border-hairline bg-obsidian text-fg" : "border-paperBorder bg-paper text-ink"
               }`}
             >
@@ -119,18 +119,18 @@ export default function Navbar() {
               href={GITHUB_URL}
               target="_blank"
               rel="noreferrer"
-              className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3.5 py-1.5 text-xs font-semibold transition-colors sm:px-4 sm:text-sm ${
+              className={`inline-flex shrink-0 items-center gap-1.5 whitespace-nowrap rounded-full px-3 py-1.5 text-xs font-semibold transition-colors sm:px-4 sm:text-sm ${
                 dark ? "bg-fg text-obsidian hover:bg-white" : "bg-ink text-paper hover:bg-black"
               }`}
             >
-              <Github size={14} aria-hidden /> GitHub
+              <Github size={13} aria-hidden /> GitHub
             </a>
           </div>
         </div>
 
-        {/* Compact mobile / narrow split-screen (< md) always-visible jump strip */}
+        {/* Compact mobile / narrow split-screen (< md) always-visible jump strip (all 5 visible) */}
         <div
-          className={`no-scrollbar flex items-center gap-1.5 overflow-x-auto border-t pt-2 md:hidden ${
+          className={`no-scrollbar flex items-center justify-between gap-1 overflow-x-auto border-t pt-2 md:hidden ${
             dark ? "border-hairline" : "border-paperBorder"
           }`}
         >
@@ -138,9 +138,10 @@ export default function Navbar() {
             <a
               key={l.href}
               href={l.href}
-              className={`shrink-0 whitespace-nowrap rounded-full border px-3 py-1 text-xs font-medium transition-colors ${pillLink}`}
+              className={`shrink-0 whitespace-nowrap rounded-full border px-2.5 py-1 text-[11px] font-medium transition-colors sm:px-3 sm:text-xs ${pillLink}`}
             >
-              {l.label}
+              <span className="sm:hidden">{l.shortLabel}</span>
+              <span className="hidden sm:inline">{l.label}</span>
             </a>
           ))}
         </div>

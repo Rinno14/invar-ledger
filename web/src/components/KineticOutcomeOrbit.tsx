@@ -60,7 +60,7 @@ function OrbitCard({
       }}
       onClick={() => onSelect(item)}
       aria-pressed={isSelected}
-      className={`group relative flex h-[320px] w-[332px] shrink-0 select-none flex-col justify-between overflow-hidden rounded-2xl border bg-white p-6 text-left shadow-paper transition-[opacity,border-color,box-shadow] duration-300 sm:w-[366px] ${
+      className={`group relative flex h-[320px] w-[286px] shrink-0 select-none flex-col justify-between overflow-hidden rounded-2xl border bg-white p-5 text-left shadow-paper transition-[opacity,border-color,box-shadow] duration-300 sm:w-[366px] sm:p-6 ${
         isSelected
           ? "border-verified ring-2 ring-verified/25"
           : isHovered

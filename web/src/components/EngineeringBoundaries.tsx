@@ -72,7 +72,7 @@ export default function EngineeringBoundaries() {
   return (
     <section
       id="boundaries"
-      className="bg-paper-grain relative scroll-mt-28 px-6 pb-16 pt-2 text-ink"
+      className="bg-paper-grain relative scroll-mt-28 px-4 pb-16 pt-2 text-ink sm:px-6"
     >
       <div className="mx-auto max-w-6xl">
         {/* Folded Swiss Architectural Specification Sheet with subtle corner registration marks */}

@@ -179,9 +179,13 @@ export default function Layer2FlowLab() {
 
       <div className="mt-6 grid gap-6 xl:grid-cols-[minmax(0,1.55fr)_minmax(0,1fr)]">
         <div className="overflow-hidden rounded-2xl border border-hairline bg-surface p-3 sm:p-5">
+          <p className="mb-2 font-mono text-[10.5px] text-fg2 sm:hidden">
+            ↔ Swipe flow graph horizontally to inspect all nodes
+          </p>
+          <div className="overflow-x-auto">
           <svg
             viewBox="0 0 1020 600"
-            className="w-full"
+            className="w-full min-w-[600px] sm:min-w-0"
             role="img"
             aria-label="Animated flow network from PO 99 through two trucks to three invoices"
           >
@@ -295,6 +299,7 @@ export default function Layer2FlowLab() {
               </>
             )}
           </svg>
+          </div>
           <p className="mt-2 flex items-center gap-2 px-2 font-mono text-[11px] text-[#8B93A4]">
             <span className={`h-2 w-2 rounded-full ${source === "api" ? "bg-emeraldSig" : "bg-amberSig"}`} />
             {source === "api" ? "Live OR-Tools solve" : "Edge replay of real solver run"} · {view.solve_time_ms.toFixed(2)} ms

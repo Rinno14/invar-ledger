@@ -23,7 +23,7 @@ function ScaledStage({ children }: { children: ReactNode }) {
     return () => ro.disconnect();
   }, []);
   return (
-    <div ref={wrap} className="w-full" style={{ height: STAGE_H * scale }}>
+    <div ref={wrap} className="relative w-full max-w-full overflow-hidden" style={{ height: STAGE_H * scale }}>
       <div
         style={{ width: STAGE_W, height: STAGE_H, transform: `scale(${scale})`, transformOrigin: "top left" }}
         className="relative"
@@ -163,47 +163,48 @@ export default function HeroAnatomy() {
   const lineColor = invar ? "#0F766E" : "#B91C1C";
 
   return (
-    <section id="anatomy" className="bg-paper-grain relative scroll-mt-28 overflow-hidden px-6 pb-20 pt-32">
+    <section id="anatomy" className="bg-paper-grain relative scroll-mt-28 overflow-x-clip px-4 pb-16 pt-36 sm:px-6 sm:pb-20 sm:pt-32">
       <div id="top" className="absolute top-0" />
-      <div className="mx-auto grid max-w-6xl items-center gap-12 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)]">
-        <div>
-          <p className="mb-5 inline-flex items-center gap-2 rounded-full border border-paperBorder bg-white px-3 py-1 font-mono text-xs font-medium text-verified">
+      <div className="mx-auto grid max-w-6xl grid-cols-1 items-center gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-12">
+        <div className="min-w-0">
+          <p className="mb-4 inline-flex items-center gap-2 rounded-full border border-paperBorder bg-white px-3 py-1 font-mono text-[11px] font-medium text-verified sm:mb-5 sm:text-xs">
             <span className="h-1.5 w-1.5 rounded-full bg-verified" /> 3-way reconciliation · open source
           </p>
-          <h1 className="font-serif text-[2.9rem] leading-[1.02] tracking-tight text-ink sm:text-6xl">
+          <h1 className="font-serif text-[2.25rem] leading-[1.06] tracking-tight text-ink sm:text-6xl sm:leading-[1.02]">
             Why AI fails at freight accounting—and how physics &amp; math fix it.
           </h1>
-          <p className="mt-6 max-w-xl text-lg leading-relaxed text-slateInk">
+          <p className="mt-5 max-w-xl text-base leading-relaxed text-slateInk sm:mt-6 sm:text-lg">
             Every shipment must agree across a <strong className="text-ink">Purchase Order</strong>, a{" "}
             <strong className="text-ink">Truck Receipt</strong>, and a <strong className="text-ink">Supplier Invoice</strong>
             —yet RAG and vision models guess when paperwork gets messy, silently corrupting your ledger.
           </p>
-          <dl className="mt-8 grid max-w-md grid-cols-3 gap-4 border-t border-paperBorder pt-6">
+          <dl className="mt-7 grid max-w-md grid-cols-3 gap-3 border-t border-paperBorder pt-5 sm:mt-8 sm:gap-4 sm:pt-6">
             {[
               ["100%", "auto-approve precision"],
               ["0", "paid-ledger rewrites"],
               ["4.6 ms", "p95 solver CPU"],
             ].map(([v, l]) => (
-              <div key={l}>
-                <dt className="font-mono text-2xl font-bold text-ink">{v}</dt>
-                <dd className="mt-1 text-xs leading-snug text-metaInk">{l}</dd>
+              <div key={l} className="min-w-0">
+                <dt className="font-mono text-xl font-bold text-ink sm:text-2xl">{v}</dt>
+                <dd className="mt-1 text-[11px] leading-snug text-metaInk sm:text-xs">{l}</dd>
               </div>
             ))}
           </dl>
-          <p className="mt-5 max-w-sm text-sm text-metaInk">
-            Flip the switch on the right. Hover or click any callout pill to inspect the mechanism.
+          <p className="mt-4 max-w-sm text-xs text-metaInk sm:mt-5 sm:text-sm">
+            Flip the switch <span className="lg:hidden">below</span>
+            <span className="hidden lg:inline">on the right</span>. Tap or hover any callout pill to inspect the mechanism.
           </p>
         </div>
 
-        <div>
-          <div className="mx-auto mb-1 flex w-full max-w-md justify-end pr-[15%] sm:pr-[16%]">
+        <div className="min-w-0">
+          <div className="mx-auto mb-1 flex w-full max-w-md justify-end pr-[7%] sm:pr-[16%]">
             {!invar ? (
               <HandSketchNote
                 text="flip to lock all 3 docs!"
                 tone="light"
                 arrow="curve-down"
                 tilt="-rotate-3"
-                sizeClass="text-xl sm:text-[22px]"
+                sizeClass="text-lg sm:text-[22px]"
                 onClick={() => {
                   setStack("invar");
                   setOpenCallout(null);
@@ -211,7 +212,7 @@ export default function HeroAnatomy() {
                 ariaLabel="Switch to InvarLedger Engine"
               />
             ) : (
-              <span className="font-hand text-xl font-bold text-verified sm:text-[22px]">
+              <span className="font-hand text-lg font-bold text-verified sm:text-[22px]">
                 ✓ all 3 documents locked in 4.6 ms!
               </span>
             )}
@@ -219,7 +220,7 @@ export default function HeroAnatomy() {
           <div
             role="tablist"
             aria-label="Choose the AI stack"
-            className="relative mx-auto mb-5 grid w-full max-w-md grid-cols-2 rounded-full border border-paperBorder bg-white p-1.5 shadow-paper"
+            className="relative mx-auto mb-5 grid w-full max-w-md grid-cols-2 rounded-full border border-paperBorder bg-white p-1 shadow-paper sm:p-1.5"
           >
             {(
               [
@@ -237,7 +238,7 @@ export default function HeroAnatomy() {
                     setStack(id);
                     setOpenCallout(null);
                   }}
-                  className={`relative z-10 whitespace-nowrap rounded-full px-4 py-2.5 text-sm font-bold transition-colors ${
+                  className={`relative z-10 whitespace-nowrap rounded-full px-2.5 py-2 text-xs font-bold transition-colors sm:px-4 sm:py-2.5 sm:text-sm ${
                     active ? "text-white" : "text-slateInk hover:text-ink"
                   }`}
                 >
@@ -254,7 +255,195 @@ export default function HeroAnatomy() {
             })}
           </div>
 
-          <ScaledStage>
+          {/* Native Vertical Mobile Kinetic Stack (< 640px) — crisp, readable, zero shrinking */}
+          <div className="space-y-0 sm:hidden">
+            {/* 1. PO #99 */}
+            <div className="rounded-xl border border-paperBorder bg-white p-4 shadow-paper">
+              <div className="mb-2 flex items-baseline justify-between border-b border-dashed border-paperBorder pb-1.5 font-mono text-[11px]">
+                <span className="font-bold tracking-[0.12em] text-ink">PURCHASE ORDER</span>
+                <span className="text-metaInk">#PO-99</span>
+              </div>
+              <p className="font-mono text-[11px] text-metaInk">Vendor APEX · Plant TX-01</p>
+              <p className="mt-1.5 text-sm font-bold text-ink">1,200 × 2-inch SS Flow Valve</p>
+              <div className="mt-2 flex flex-wrap gap-1.5 font-mono text-[11px]">
+                <span
+                  className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 ${
+                    invar
+                      ? "border-verified/50 bg-[#ECFDF5] font-bold text-[#065F46]"
+                      : "border-paperBorder bg-paper text-slateInk"
+                  }`}
+                >
+                  {invar && <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-verified" aria-hidden />}
+                  @ $40.00 / ea
+                </span>
+                <span
+                  className={`inline-flex items-center gap-1 rounded-md border px-2 py-0.5 ${
+                    invar
+                      ? "border-verified/50 bg-[#ECFDF5] font-bold text-[#065F46]"
+                      : "border-paperBorder bg-paper text-slateInk"
+                  }`}
+                >
+                  {invar && <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-verified" aria-hidden />}
+                  2.5 kg / ea
+                </span>
+              </div>
+            </div>
+
+            {/* Vertical Kinetic Connector 1 */}
+            <div className="flex flex-col items-center py-1">
+              <div className={`h-4 w-0.5 ${invar ? "bg-verified/60" : "bg-failure/60"}`} />
+              <span
+                className={`rounded-full border px-3 py-1 font-mono text-[10.5px] font-bold shadow-sm ${
+                  invar
+                    ? "border-verified bg-[#ECFDF5] text-[#065F46]"
+                    : "border-failure bg-[#FEF2F2] text-[#991B1B]"
+                }`}
+              >
+                {invar ? "12×2.5kg ✓ · LOCK · 600 EA FROZEN" : "cos = 0.00 ? · ✕ 120 EA STOLEN"}
+              </span>
+              <div className={`h-4 w-0.5 ${invar ? "bg-verified/60" : "bg-failure/60"}`} />
+            </div>
+
+            {/* 2. BoL TRK-1 */}
+            <div className="rounded-xl border border-paperBorder bg-white p-4 shadow-paper">
+              <div className="mb-2 flex items-baseline justify-between border-b border-dashed border-paperBorder pb-1.5 font-mono text-[11px]">
+                <span className="font-bold tracking-[0.12em] text-ink">TRUCK BILL OF LADING</span>
+                <span className="text-metaInk">TRK-1</span>
+              </div>
+              <div className="flex items-center justify-between gap-2">
+                <p className="font-mono text-[11px] text-metaInk">480 good · 24 damaged</p>
+                <span className="inline-block shrink-0 rotate-[-3deg] rounded border border-failure bg-[#FEF2F2] px-1.5 py-0.5 font-mono text-[9.5px] font-extrabold tracking-wider text-failure">
+                  DAMAGED · RCVD
+                </span>
+              </div>
+              <div className="relative mt-2.5 overflow-hidden rounded border border-paperBorder">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src="/assets/crops/fraud_35_00.png"
+                  alt='Handwritten remark reading "35 damaged"'
+                  className="block w-full"
+                />
+                <motion.div
+                  aria-hidden
+                  animate={{ y: ["-25%", "320%", "-25%"] }}
+                  transition={{ duration: 2.8, repeat: Infinity, ease: "easeInOut" }}
+                  className={`pointer-events-none absolute inset-x-0 top-0 h-6 ${
+                    invar
+                      ? "border-b-2 border-emeraldSig bg-gradient-to-t from-emeraldSig/30 to-transparent"
+                      : "border-b-2 border-failure bg-gradient-to-t from-failure/25 to-transparent"
+                  }`}
+                />
+              </div>
+              <div className="mt-1.5 flex items-baseline justify-between gap-2">
+                <span className="font-hand -rotate-2 text-[16px] font-bold leading-none text-[#C81E1E]">
+                  vendor billed 38?!
+                </span>
+                <span
+                  className={`rounded-full px-2 py-0.5 font-mono text-[9.5px] font-bold ${
+                    invar
+                      ? "border border-verified/40 bg-[#ECFDF5] text-[#065F46]"
+                      : "border border-failure/40 bg-[#FEF2F2] text-[#991B1B]"
+                  }`}
+                >
+                  {invar ? "BLIND p=.91 → 35 ✓" : 'PRIMED "38?" → 38 ✕'}
+                </span>
+              </div>
+            </div>
+
+            {/* Vertical Kinetic Connector 2 */}
+            <div className="flex flex-col items-center py-1">
+              <div className={`h-4 w-0.5 ${invar ? "bg-verified/60" : "bg-failure/60"}`} />
+              <span
+                className={`rounded-full border px-3 py-1 font-mono text-[10.5px] font-bold shadow-sm ${
+                  invar
+                    ? "border-verified bg-[#ECFDF5] text-[#065F46]"
+                    : "border-failure bg-[#FEF2F2] text-[#991B1B]"
+                }`}
+              >
+                {invar ? 'blind: "35" ✓ (one-way firewall)' : '"Says 38?" ↗ (prompt leak)'}
+              </span>
+              <div className={`h-4 w-0.5 ${invar ? "bg-verified/60" : "bg-failure/60"}`} />
+            </div>
+
+            {/* 3. Supplier Invoices */}
+            <div className="rounded-xl border border-paperBorder bg-white p-4 shadow-paper">
+              <div className="mb-2 flex items-baseline justify-between border-b border-dashed border-paperBorder pb-1.5 font-mono text-[11px]">
+                <span className="font-bold tracking-[0.12em] text-ink">SUPPLIER INVOICES</span>
+                <span className="text-metaInk">APEX</span>
+              </div>
+              <ul className="space-y-1.5 font-mono text-[11px]">
+                <li
+                  className={`flex items-center justify-between gap-2 rounded border px-2.5 py-1.5 ${
+                    invar ? "border-[#6EE7B7] bg-[#ECFDF5]" : "border-[#FCA5A5] bg-[#FEF2F2]"
+                  }`}
+                >
+                  <span className="text-ink">
+                    <b>INV-A</b> “#XJ-900” 50 ctn
+                  </span>
+                  <span className={`shrink-0 font-bold ${invar ? "text-[#065F46]" : "text-[#991B1B]"}`}>
+                    {invar ? "🔒 FROZEN" : "REWRITTEN!"}
+                  </span>
+                </li>
+                <li className="flex items-center justify-between gap-2 rounded border border-paperBorder bg-paper px-2.5 py-1.5">
+                  <span className="text-ink">
+                    <b>INV-B</b> “#XJ-999” new part
+                  </span>
+                  <span className={`shrink-0 font-bold ${invar ? "text-verified" : "text-review"}`}>
+                    {invar ? "NEW_SKU ✓" : "OPEN"}
+                  </span>
+                </li>
+                <li
+                  className={`flex items-center justify-between gap-2 rounded border px-2.5 py-1.5 ${
+                    invar ? "border-verified bg-[#ECFDF5]" : "border-failure bg-[#FEF2F2]"
+                  }`}
+                >
+                  <span className={invar ? "text-[#064E3B]" : "text-[#7F1D1D]"}>
+                    <b>INV-C</b> “#XJ-900” 10 ctn
+                  </span>
+                  <span className={`shrink-0 font-bold ${invar ? "text-[#065F46]" : "text-[#991B1B]"}`}>
+                    {invar ? "BLOCKED" : "DUPE"}
+                  </span>
+                </li>
+              </ul>
+            </div>
+
+            {/* Compact Mobile Callout Chips */}
+            <div className="grid gap-2 pt-3">
+              {(invar
+                ? [
+                    { t: "Physics Lock", d: "Mass & carton price ratios lock 12-pack; #XJ-999 exits as NEW_SKU." },
+                    { t: "GAAP Padlock", d: "Paid 600 ea frozen; $4,656 duplicate INV-C trapped with IIS proof." },
+                    { t: "Blindfolded Vision", d: "Blind read catches ‘35’—blocks ‘38’ fraud without prompt leakage." },
+                  ]
+                : [
+                    { t: "Text Search Blind", d: "Zero shared words; #XJ-999 silently overwrites catalog SKU." },
+                    { t: "Illegal Ledger Rewrite", d: "Unfrozen solver rewrites already-PAID Invoice A history." },
+                    { t: "AI People-Pleasing", d: "Primed prompt rubber-stamps ‘35’ as ‘38’ fraud." },
+                  ]
+              ).map((c) => (
+                <div
+                  key={c.t}
+                  className={`rounded-xl border px-3.5 py-2.5 text-xs ${
+                    invar
+                      ? "border-verified/60 bg-[#ECFDF5] text-[#064E3B]"
+                      : "border-failure/60 bg-[#FEF2F2] text-[#7F1D1D]"
+                  }`}
+                >
+                  <p className="font-extrabold">{c.t}</p>
+                  <p className="mt-0.5 leading-snug">{c.d}</p>
+                </div>
+              ))}
+              {invar && (
+                <div className="mt-1 rounded-full bg-verified px-4 py-1.5 text-center font-mono text-[11px] font-bold text-white shadow-paper">
+                  ✓ all 3 documents locked · 4.6 ms p95 symbolic CPU
+                </div>
+              )}
+            </div>
+          </div>
+
+          {/* Desktop & Tablet Scaled 2D Kinetic Stage (>= 640px) */}
+          <div className="hidden sm:block">
+            <ScaledStage>
             <svg
               className="absolute inset-0 overflow-visible"
               width={STAGE_W}
@@ -769,7 +958,8 @@ export default function HeroAnatomy() {
                 )}
               </AnimatePresence>
             </div>
-          </ScaledStage>
+            </ScaledStage>
+          </div>
         </div>
       </div>
     </section>

@@ -246,7 +246,7 @@ export default function Layer3VisionLab() {
             role="tab"
             aria-selected={caseId === c.id}
             onClick={() => setCaseId(c.id)}
-            className={`rounded-full border px-4 py-2 text-xs font-bold transition sm:text-sm ${
+            className={`rounded-2xl border px-3.5 py-2 text-left text-xs font-bold leading-snug transition sm:rounded-full sm:px-4 sm:text-sm ${
               caseId === c.id ? "border-fg bg-fg text-obsidian" : "border-hairline bg-surface text-fg2 hover:text-fg"
             }`}
           >

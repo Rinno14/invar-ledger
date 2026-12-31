@@ -10,10 +10,18 @@ import Layer3VisionLab from "@/components/Layer3VisionLab";
 
 export type EngineTab = 1 | 2 | 3;
 
-const TABS: { id: EngineTab; code: string; label: string; sub: string; metric: string; icon: typeof Scale }[] = [
-  { id: 1, code: "01", label: "Opaque SKUs", sub: "Price & weight physics", metric: "98.3% F1", icon: Scale },
-  { id: 2, code: "02", label: "Paid Ledger Lock", sub: "GAAP flow & IIS proof", metric: "0 rewrites", icon: Lock },
-  { id: 3, code: "03", label: "Blind Vision", sub: "Anti-sycophancy arbiter", metric: "Live AI", icon: EyeOff },
+const TABS: {
+  id: EngineTab;
+  code: string;
+  shortLabel: string;
+  label: string;
+  sub: string;
+  metric: string;
+  icon: typeof Scale;
+}[] = [
+  { id: 1, code: "01", shortLabel: "SKUs", label: "Opaque SKUs", sub: "Price & weight physics", metric: "98.3% F1", icon: Scale },
+  { id: 2, code: "02", shortLabel: "Lock", label: "Paid Ledger Lock", sub: "GAAP flow & IIS proof", metric: "0 rewrites", icon: Lock },
+  { id: 3, code: "03", shortLabel: "Vision", label: "Blind Vision", sub: "Anti-sycophancy arbiter", metric: "Live AI", icon: EyeOff },
 ];
 
 export default function EngineRoom({
@@ -106,16 +114,16 @@ export default function EngineRoom({
             </div>
 
             {/* Right column: Red handwritten "demo here!!" sketch arrow + 3-Tab Workbench Bar */}
-            <div className="flex shrink-0 flex-col items-end">
+            <div className="flex w-full shrink-0 flex-col items-end lg:w-auto">
               {/* Hand-written red auditor sketch pointing straight at 03 · Blind Vision */}
-              <div className="mb-1.5 mr-3 sm:mr-6">
+              <div className="mb-1.5 mr-2 sm:mr-6">
                 <HandSketchNote
                   text="demo here!!"
                   tone="dark"
                   arrow="curve-down"
                   underline
                   tilt="-rotate-6"
-                  sizeClass="text-[26px] sm:text-[31px]"
+                  sizeClass="text-[22px] sm:text-[31px]"
                   onClick={() => onTabChange(3)}
                   ariaLabel="Open 03 Blind Vision live AI demo"
                 />
@@ -124,7 +132,7 @@ export default function EngineRoom({
               <div
                 role="tablist"
                 aria-label="InvarLedger engine layers"
-                className="grid w-full grid-cols-3 gap-1.5 rounded-2xl border border-hairline bg-surface p-1.5 sm:w-auto"
+                className="grid w-full grid-cols-3 gap-1 rounded-2xl border border-hairline bg-surface p-1 sm:w-auto sm:gap-1.5 sm:p-1.5"
               >
                 {TABS.map((tab) => {
                   const active = activeTab === tab.id;
@@ -136,7 +144,7 @@ export default function EngineRoom({
                       role="tab"
                       aria-selected={active}
                       onClick={() => onTabChange(tab.id)}
-                      className={`relative z-10 flex flex-col items-start rounded-xl px-3 py-2.5 text-left transition-colors sm:px-4 ${
+                      className={`relative z-10 flex flex-col items-center rounded-xl px-2 py-2 text-left transition-colors sm:items-start sm:px-4 sm:py-2.5 ${
                         active ? "text-obsidian" : "text-fg2 hover:text-fg"
                       }`}
                     >
@@ -147,11 +155,16 @@ export default function EngineRoom({
                           className="absolute inset-0 -z-10 rounded-xl bg-fg"
                         />
                       )}
-                      <span className="flex items-center gap-1.5 font-mono text-[11px] font-bold">
-                        <Icon size={13} aria-hidden />
-                        {tab.code} · {tab.label}
+                      <span className="flex items-center gap-1 whitespace-nowrap font-mono text-[10.5px] font-bold sm:gap-1.5 sm:text-[11px]">
+                        <Icon size={12} className="shrink-0" aria-hidden />
+                        <span className="sm:hidden">
+                          {tab.code}·{tab.shortLabel}
+                        </span>
+                        <span className="hidden sm:inline">
+                          {tab.code} · {tab.label}
+                        </span>
                         {tab.id === 3 && !active && (
-                          <span className="relative ml-0.5 flex h-2 w-2" aria-hidden>
+                          <span className="relative ml-0.5 flex h-2 w-2 shrink-0" aria-hidden>
                             <span className="absolute inline-flex h-full w-full animate-ping rounded-full bg-[#FF5252] opacity-75" />
                             <span className="relative inline-flex h-2 w-2 rounded-full bg-[#FF5252]" />
                           </span>

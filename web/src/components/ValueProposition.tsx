@@ -123,7 +123,7 @@ export default function ValueProposition({
   return (
     <section
       id="value"
-      className="bg-paper-grain relative scroll-mt-28 px-6 pb-16 pt-6"
+      className="bg-paper-grain relative scroll-mt-28 px-4 pb-16 pt-6 sm:px-6"
       onMouseEnter={() => setPaused(true)}
       onMouseLeave={() => setPaused(false)}
     >
@@ -220,9 +220,13 @@ export default function ValueProposition({
           </div>
 
           {/* Right: 3D Fanned File-Folder / Rolodex Proof Card Stack */}
-          <div className="lg:col-span-5">
-            {/* Archival File-Folder Index Tabs */}
-            <div className="mb-10 flex flex-wrap items-center justify-between gap-1.5" role="tablist" aria-label="Value proof dossier tabs">
+          <div className="min-w-0 lg:col-span-5">
+            {/* Archival File-Folder Index Tabs (symmetric 2x2 on mobile, 4-across on sm+) */}
+            <div
+              className="mb-8 grid grid-cols-2 gap-1.5 sm:mb-10 sm:grid-cols-4"
+              role="tablist"
+              aria-label="Value proof dossier tabs"
+            >
               {VALUE_ITEMS.map((item, idx) => {
                 const active = idx === activeIdx;
                 return (
@@ -232,7 +236,7 @@ export default function ValueProposition({
                     role="tab"
                     aria-selected={active}
                     onClick={() => setActiveIdx(idx)}
-                    className={`flex-1 whitespace-nowrap rounded-t-lg border px-2 py-1.5 font-mono text-[10px] font-bold tracking-wider transition ${
+                    className={`whitespace-nowrap rounded-lg border px-2 py-2 font-mono text-[10px] font-bold tracking-wider transition sm:rounded-b-none sm:rounded-t-lg sm:py-1.5 ${
                       active
                         ? "border-verified bg-verified text-white shadow-sm"
                         : "border-paperBorder bg-white/80 text-metaInk hover:border-ink/40 hover:text-ink"
@@ -244,8 +248,8 @@ export default function ValueProposition({
               })}
             </div>
 
-            {/* 3D Z-Depth Rolodex Stack */}
-            <div className="relative h-[306px] w-full sm:h-[296px]" style={{ perspective: "1100px" }}>
+            {/* 3D Z-Depth Rolodex Stack (front card in normal flow so CTA never overflows on mobile) */}
+            <div className="relative w-full" style={{ perspective: "1100px" }}>
               {VALUE_ITEMS.map((item, idx) => {
                 const depth = (idx - activeIdx + VALUE_ITEMS.length) % VALUE_ITEMS.length;
                 const isFront = depth === 0;
@@ -254,14 +258,16 @@ export default function ValueProposition({
                     key={item.code}
                     onClick={() => !isFront && setActiveIdx(idx)}
                     animate={{
-                      y: -depth * 14,
-                      scale: 1 - depth * 0.048,
+                      y: -depth * 11,
+                      scale: 1 - depth * 0.045,
                       opacity: isFront ? 1 : Math.max(0.38, 1 - depth * 0.22),
                       rotateX: depth * 2,
                     }}
                     transition={{ type: "spring", stiffness: 320, damping: 28 }}
                     style={{ zIndex: 30 - depth, transformOrigin: "top center" }}
-                    className={`absolute inset-x-0 top-0 flex h-[290px] flex-col justify-between rounded-2xl border bg-white p-6 shadow-paper ${
+                    className={`${
+                      isFront ? "relative min-h-[290px]" : "pointer-events-none absolute inset-0"
+                    } flex flex-col justify-between gap-4 rounded-2xl border bg-white p-5 shadow-paper sm:p-6 ${
                       isFront
                         ? "border-verified/60 shadow-[0_22px_50px_-20px_rgba(20,20,19,0.28)]"
                         : "cursor-pointer border-paperBorder"
@@ -270,29 +276,29 @@ export default function ValueProposition({
                   >
                     {/* Physical Receipt Header */}
                     <div>
-                      <div className="flex items-center justify-between gap-2 border-b border-dashed border-paperBorder pb-3 font-mono text-[10.5px]">
-                        <span className="font-bold tracking-[0.12em] text-ink">{item.receiptTitle}</span>
-                        <span className="rounded bg-paper px-2 py-0.5 font-bold text-verified">
+                      <div className="flex flex-wrap items-center justify-between gap-2 border-b border-dashed border-paperBorder pb-3 font-mono text-[10.5px]">
+                        <span className="font-bold tracking-[0.1em] text-ink">{item.receiptTitle}</span>
+                        <span className="shrink-0 rounded bg-paper px-2 py-0.5 font-bold text-verified">
                           {item.receiptCode}
                         </span>
                       </div>
 
                       <div className="mt-4">
-                        <p className={`font-mono text-4xl font-extrabold tracking-tight ${item.accentCls}`}>
+                        <p className={`font-mono text-3xl font-extrabold tracking-tight sm:text-4xl ${item.accentCls}`}>
                           {item.bigStat}
                         </p>
                         <p className="mt-1 text-sm font-medium text-slateInk">{item.bigStatSub}</p>
                       </div>
 
                       {/* Mini Before / After Receipt Strip */}
-                      <div className="mt-4 space-y-2 rounded-xl border border-paperBorder bg-paper p-3 font-mono text-[11.5px]">
-                        <div className="flex items-center justify-between gap-2">
+                      <div className="mt-4 space-y-2 rounded-xl border border-paperBorder bg-paper p-3 font-mono text-[11px] sm:text-[11.5px]">
+                        <div className="flex items-start justify-between gap-3">
                           <span className="text-metaInk">{item.beforeLabel}</span>
-                          <span className="font-semibold text-failure">{item.beforeVal}</span>
+                          <span className="text-right font-semibold text-failure">{item.beforeVal}</span>
                         </div>
-                        <div className="flex items-center justify-between gap-2 border-t border-paperBorder pt-2">
+                        <div className="flex items-start justify-between gap-3 border-t border-paperBorder pt-2">
                           <span className="font-semibold text-ink">{item.afterLabel}</span>
-                          <span className="font-bold text-verified">{item.afterVal}</span>
+                          <span className="text-right font-bold text-verified">{item.afterVal}</span>
                         </div>
                       </div>
                     </div>
@@ -304,10 +310,10 @@ export default function ValueProposition({
                         e.stopPropagation();
                         onJumpToEngine(item.engineTab);
                       }}
-                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-ink px-4 py-2.5 font-mono text-xs font-bold text-paper transition hover:bg-black"
+                      className="inline-flex w-full items-center justify-center gap-1.5 rounded-xl bg-ink px-3.5 py-2.5 text-center font-mono text-[11px] font-bold leading-snug text-paper transition hover:bg-black sm:px-4 sm:text-xs"
                     >
                       Test {item.mechanismLabel} in Engine Room (0{item.engineTab})
-                      <ArrowUpRight size={13} aria-hidden />
+                      <ArrowUpRight size={13} className="shrink-0" aria-hidden />
                     </button>
                   </motion.div>
                 );

@@ -24,7 +24,7 @@ export default function Page() {
   };
 
   return (
-    <main className="bg-paper text-ink">
+    <main className="overflow-x-clip bg-paper text-ink">
       <Navbar />
       <ArchivalMarginRuler />
       <HeroAnatomy />

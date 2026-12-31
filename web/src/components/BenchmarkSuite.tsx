@@ -101,7 +101,7 @@ export default function BenchmarkSuite({
       <span id="benchmarks" className="absolute -top-28" aria-hidden />
 
       {/* Chapter 4 Header */}
-      <div className="mx-auto max-w-6xl px-6">
+      <div className="mx-auto max-w-6xl px-4 sm:px-6">
         <p className="font-mono text-xs font-medium uppercase tracking-[0.18em] text-verified">
           Chapter 04 · Verified Outcomes ({data.total_scenarios} Scenarios · Seed {data.seed})
         </p>
@@ -118,8 +118,8 @@ export default function BenchmarkSuite({
       <KineticOutcomeOrbit onJumpToEngine={onJumpToEngine} />
 
       {/* Honest Engineering Spotlight Card (Archival Paper Light) */}
-      <div className="mx-auto mt-14 max-w-6xl px-6">
-        <div className="rounded-2xl border border-paperBorder bg-white p-6 shadow-paper sm:p-8">
+      <div className="mx-auto mt-14 max-w-6xl px-4 sm:px-6">
+        <div className="rounded-2xl border border-paperBorder bg-white p-4 shadow-paper sm:p-8">
           <div className="flex flex-wrap items-center justify-between gap-3">
             <h3 className="flex items-center gap-2.5 font-serif text-2xl text-ink sm:text-3xl">
               <Scale size={22} className="shrink-0 text-review" aria-hidden />
@@ -281,7 +281,7 @@ export default function BenchmarkSuite({
                     <button
                       type="button"
                       onClick={() => setWithWeight(true)}
-                      className={`mb-1.5 self-center whitespace-nowrap font-hand -rotate-1 text-[20px] font-bold leading-none transition-opacity ${
+                      className={`mb-1.5 self-center text-center font-hand -rotate-1 text-[19px] font-bold leading-none transition-opacity sm:whitespace-nowrap sm:text-[20px] ${
                         withWeight ? "text-verified" : "text-[#C81E1E]"
                       }`}
                     >
